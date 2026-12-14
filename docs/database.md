@@ -1,5 +1,38 @@
 # Database design
 
+## Local setup
+
+Start Docker Desktop, then run these commands from the project root. Use the pinned CLI because it reads `supabase/config.jsonc`. The first startup downloads container images. Keep the status output private.
+
+```sh
+npx supabase@3.6.0 start
+npx supabase@3.6.0 migration up
+npx supabase@3.6.0 migration list
+npx supabase@3.6.0 db lint
+npx supabase@3.6.0 db advisors --level warn
+npx supabase@3.6.0 test db
+node scripts/local-env.mjs
+```
+
+The first migration installs PostGIS in the extensions schema. The environment helper writes the local URL and publishable key only. It refuses to overwrite an existing local configuration. Restart Next.js after changes. Regenerate the schema after migrations with `npx supabase@3.6.0 gen types --schema public > packages/database/src/schema.ts` in a UTF-8 shell.
+
+## First administrator
+
+Create and verify a passenger account. Confirm the owner’s identity before using their UUID from Auth. In the trusted SQL editor run the following transaction with that UUID. Check that exactly one row changes. Keep owner credentials outside the application.
+
+```sql
+begin;
+update public.profiles
+set role = 'ADMIN'
+where id = 'verified_user_uuid_here'::uuid and role = 'PASSENGER'
+returning id, role;
+commit;
+```
+
+Visit `/admin` and enroll an authenticator. Admin policy checks require both the database role and an AAL2 session. Never use registration metadata to provision a role.
+
+## Relationships
+
 The diagram describes the intended schema. Consult migrations for the current implementation.
 
 ```mermaid
