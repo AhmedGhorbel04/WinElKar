@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 const names = { ar: 'العربية', fr: 'Français', en: 'English' }
 async function select(data: FormData) {
   'use server'
-  const locale = language.parse(data.get('locale'))
+  const locale = language.safeParse(data.get('locale')).data
+  if (!locale) return
   ;(await cookies()).set('locale', locale, {
     maxAge: 31536000,
     path: '/',

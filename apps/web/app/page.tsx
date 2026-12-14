@@ -3,7 +3,14 @@ import Image from 'next/image'
 import { MapPin } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { Language } from '@/components/language'
-export default async function Home() {
+import { AuthForm } from '@/components/auth-form'
+import { authConfig } from '@/lib/settings'
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>
+}) {
+  const { notice } = await searchParams
   const t = await getTranslations()
   return (
     <main className="mx-auto grid min-h-svh max-w-6xl items-center gap-6 px-6 py-10 md:grid-cols-2 md:gap-14">
@@ -14,8 +21,13 @@ export default async function Home() {
           {t('city')}
         </p>
         <h1 className="text-4xl font-bold leading-tight md:text-6xl">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('intro')}</p>
         <Language />
+        {notice === 'failed' && <p role="alert">{t('failed')}</p>}
+        {authConfig ? (
+          <AuthForm googleEnabled={process.env.GOOGLE_AUTH_ENABLED === 'true'} />
+        ) : (
+          <p role="status">{t('setup')}</p>
+        )}
       </section>
       <Image
         src="/sfax.svg"

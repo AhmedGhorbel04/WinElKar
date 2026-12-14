@@ -1,0 +1,9 @@
+{
+  "name": "@winelkar/database",
+  "private": true,
+  "version": "0.0.0",
+  "exports": "./src/schema.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

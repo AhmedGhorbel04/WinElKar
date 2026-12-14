@@ -8,6 +8,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'pnpm --filter @winelkar/web start --port 3100',
+    env: { APP_URL: 'http://localhost:3100' },
     url: 'http://localhost:3100',
     timeout: 120000,
   },

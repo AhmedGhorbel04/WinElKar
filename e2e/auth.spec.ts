@@ -1,0 +1,76 @@
+import { test, expect, type APIRequestContext } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+
+// Opt in only against the isolated local stack with Mailpit.
+test.skip(process.env.TEST_LOCAL_AUTH !== '1', 'Local Supabase required')
+async function emailLink(request: APIRequestContext, address: string, type: 'signup' | 'recovery') {
+  let url = ''
+  await expect
+    .poll(
+      async () => {
+        const response = await request.get('http://127.0.0.1:54324/api/v1/messages')
+        const { messages } = (await response.json()) as {
+          messages: { ID: string; To: { Address: string }[] }[]
+        }
+        for (const message of messages.filter((m) => m.To.some((to) => to.Address === address))) {
+          const mail = await request.get('http://127.0.0.1:54324/api/v1/message/' + message.ID)
+          const { HTML } = (await mail.json()) as { HTML: string }
+          const link = HTML.match(/href="([^"]+verify[^"]+)"/)?.[1]?.replaceAll('&amp;', '&')
+          if (!link) continue
+          const candidate = new URL(link)
+          if (
+            candidate.origin === 'http://127.0.0.1:54321' &&
+            candidate.searchParams.get('type') === type
+          ) {
+            url = candidate.href
+            return true
+          }
+        }
+        return false
+      },
+      { timeout: 15000 },
+    )
+    .toBe(true)
+  return url
+}
+test('email verification, profile, logout, password login and recovery', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90000)
+  const address = 'test-' + randomUUID() + '@example.test'
+  const password = randomUUID() + 'w8A'
+  await page.goto('/')
+  await page.getByRole('button', { name: 'English' }).click()
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.locator('#name').fill('Test Passenger')
+  await page.locator('#email').fill(address)
+  await page.locator('#password').fill(password)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('alert')).toContainText('Check your inbox')
+  await page.goto(await emailLink(request, address, 'signup'))
+  await expect(page).toHaveURL(/\/map$/)
+  await page.goto('/admin')
+  await expect(page).toHaveURL(/\/account$/)
+  await expect(page.locator('#name')).toHaveValue('Test Passenger')
+  await page.locator('#name').fill('Test Updated')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('status')).toContainText('Changes saved')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('http://localhost:3100/')
+  await page.locator('#email').fill(address)
+  await page.locator('#password').fill(password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/map$/)
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Forgot password?' }).click()
+  await page.locator('#email').fill(address)
+  await page.getByRole('button', { name: 'Send recovery link' }).click()
+  await expect(page.getByRole('alert')).toContainText('Check your inbox')
+  await page.goto(await emailLink(request, address, 'recovery'))
+  await expect(page).toHaveURL(/\/account\/reset$/)
+  await page.locator('#password').fill(randomUUID() + 'bY9')
+  await page.getByRole('button', { name: 'Change password' }).click()
+  await expect(page).toHaveURL(/\/account$/)
+})
