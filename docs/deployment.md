@@ -1,5 +1,7 @@
 # Run locally and prepare for deployment
 
+The local setup script opts into a loopback-only fixture preview and low-volume interactive OpenStreetMap tiles. The browser sends the tile server a referrer and requests for visible areas. Remove the two tile variables to disable those requests. Do not bulk-download, prefetch, cache these tiles offline, or use this setup as a production hosting plan.
+
 Use Node 22.16 or a newer patch in the 22 line. Run `npx pnpm@10.34.10 install --frozen-lockfile` from the repository root. If pnpm is absent, prefix subsequent pnpm commands with `npx`. Run `pnpm dev` and open http://localhost:3000.
 
 Copy `config/environment.example` to `apps/web/.env.local` when configuring local services. Keep blank values until a service is ready. The public URL and publishable key identify the Supabase project. Never place private credentials in a public variable. Set APP_URL to the exact origin for auth redirects. Configure tile URLs and attribution together.

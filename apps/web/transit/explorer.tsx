@@ -1,0 +1,366 @@
+'use client'
+import dynamic from 'next/dynamic'
+import './transit.css'
+import Link from 'next/link'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import type { Language } from '@winelkar/validation'
+import {
+  BusFront,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
+  MapPin,
+  UserRound,
+  ArrowUpRight,
+  Search,
+  Star,
+  X,
+  Clock3,
+  Route,
+  LocateFixed,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
+import { distance, nextStop, search, type Line, type Network, type Point } from './network'
+import { motion, useReducedMotion } from 'motion/react'
+
+const MapView = dynamic(() => import('./map-view'), {
+  ssr: false,
+  loading: () => <Skeleton className="size-full" />,
+})
+type Filter = 'all' | 'lines' | 'stops' | 'favorites'
+type Props = { initial: Network; brand: ReactNode; language: ReactNode; failure?: boolean }
+export function Explorer({ initial: network, brand, language, failure }: Props) {
+  const locale = useLocale() as Language
+  const t = useTranslations()
+  const [value, setValue] = useState('')
+  const [query, setQuery] = useState('')
+  const [tab, setTab] = useState<Filter>('all')
+  const [selected, setSelected] = useState('')
+  const [expanded, setExpanded] = useState(false)
+  const [focus, setFocus] = useState<Point>()
+  const [location, setLocation] = useState<{ point: Point; accuracy: number }>()
+  const [gps, setGps] = useState<'denied' | 'locating' | ''>('')
+  const [favorites, setFavorites] = useState<string[]>([])
+  const reduced = useReducedMotion()
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(value), 180)
+    return () => clearTimeout(timer)
+  }, [value])
+  const choose = useCallback(
+    (id: string) => {
+      setSelected(id)
+      setExpanded(false)
+      const point =
+        network.stops.find((s) => s.id === id)?.point ??
+        network.fixes.find((f) => f.id === id)?.point ??
+        network.lines.find((l) => l.id === id)?.path[0]
+      if (point) setFocus([...point])
+    },
+    [network],
+  )
+  function locate() {
+    if (!navigator.geolocation) return setGps('denied')
+    setGps('locating')
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const point: Point = [coords.longitude, coords.latitude]
+        setLocation({ point, accuracy: coords.accuracy })
+        setFocus(point)
+        setGps('')
+      },
+      () => setGps('denied'),
+      { timeout: 10000, maximumAge: 30000 },
+    )
+  }
+  const results = useMemo(() => search(network, query), [network, query])
+  const bus = network.fixes.find((f) => f.id === selected)
+  const line = network.lines.find((l) => l.id === (bus?.route ?? selected))
+  const station = network.stops.find((s) => s.id === selected)
+  const serving = station ? network.lines.filter((l) => l.stops.includes(station.id)) : []
+  const nearest = bus && line ? nextStop(line, bus.point, network.stops) : undefined
+  const sorted = location
+    ? [...results.stations].sort(
+        (a, b) => distance(location.point, a.point) - distance(location.point, b.point),
+      )
+    : results.stations
+  const activeLines =
+    tab === 'stops'
+      ? []
+      : tab === 'favorites'
+        ? results.lines.filter((l) => favorites.includes(l.id))
+        : results.lines
+  const activeStops =
+    tab === 'lines'
+      ? []
+      : tab === 'favorites'
+        ? sorted.filter((s) => favorites.includes(s.id))
+        : sorted
+  function end(l: Line) {
+    return network.stops.find((s) => s.id === l.stops.at(-1))?.names[locale] ?? l.destination
+  }
+  const visible = useMemo(() => {
+    if (!query && tab === 'all') return network
+    const lines = results.lines.filter((l) => tab !== 'favorites' || favorites.includes(l.id))
+    return {
+      ...network,
+      lines,
+      fixes:
+        tab === 'stops' ? [] : network.fixes.filter((f) => lines.some((l) => l.id === f.route)),
+      stops: network.stops.filter((s) =>
+        tab === 'favorites'
+          ? favorites.includes(s.id)
+          : results.stations.includes(s) || lines.some((l) => l.stops.includes(s.id)),
+      ),
+    }
+  }, [network, query, results, tab, favorites])
+  function row(l: Line) {
+    return (
+      <button type="button" key={l.id} onClick={() => choose(l.id)} className="result-row">
+        <span className="line-number" dir="ltr">
+          {l.number}
+        </span>
+        <span className="min-w-0 flex-1">
+          <strong className="block">{l.names[locale]}</strong>
+          <span className="text-sm text-muted-foreground">{end(l)}</span>
+        </span>
+        <ChevronRight className="rtl:rotate-180" size={17} />
+      </button>
+    )
+  }
+  const shownBuses = network.fixes.filter((f) =>
+    line ? line.id === f.route : station ? serving.some((l) => l.id === f.route) : true,
+  )
+  const favoriteId = line?.id ?? station?.id
+  const saved = favoriteId && favorites.includes(favoriteId)
+  return (
+    <main className="transit-app">
+      <header className="transit-header">
+        <div className="flex items-center justify-between gap-2">
+          {brand}
+          <Link
+            className="grid size-11 place-items-center rounded-full bg-muted"
+            aria-label={t('profile')}
+            href="/account"
+          >
+            <UserRound size={20} />
+          </Link>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          {language}
+          {network.demo && (
+            <strong role="status" className="text-xs text-primary">
+              {t('simulation')}
+            </strong>
+          )}
+        </div>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute start-4 top-3.5 text-muted-foreground"
+            size={20}
+          />
+          <Input
+            type="search"
+            aria-label={t('find')}
+            placeholder={t('find')}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value)
+              setSelected('')
+              setExpanded(Boolean(e.target.value))
+            }}
+            className="min-h-12 rounded-2xl bg-background ps-11 pe-3"
+          />
+        </div>
+      </header>
+      <div className="transit-map">
+        <MapView
+          network={visible}
+          selected={selected}
+          choose={choose}
+          location={location}
+          locate={locate}
+          focus={focus}
+        />
+      </div>
+      <section
+        className={expanded ? 'transit-results expanded' : 'transit-results'}
+        aria-label={t('nearby')}
+      >
+        <div className="sticky top-0 z-10 bg-card pb-2">
+          <div className="flex items-center justify-between gap-1">
+            <h2 className="text-lg font-bold">
+              {selected ? t('selected') : query ? t('find') : t('nearby')}
+            </h2>
+            <div className="flex">
+              <Button variant="ghost" aria-label={t('locate')} className="size-11" onClick={locate}>
+                <LocateFixed />
+              </Button>
+              {selected && (
+                <Button
+                  variant="ghost"
+                  className="size-11"
+                  aria-label={t('close')}
+                  onClick={() => setSelected('')}
+                >
+                  <X />
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                className="size-11 md:hidden"
+                aria-label={t(expanded ? 'collapse' : 'expand')}
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded ? <ChevronDown /> : <ChevronUp />}
+              </Button>
+            </div>
+          </div>
+          {gps && (
+            <p role="status" className="text-sm">
+              {t(gps)}
+            </p>
+          )}
+          {failure && <p role="alert">{t('networkError')}</p>}
+          {!selected && (
+            <div className="flex flex-wrap gap-1">
+              {(['all', 'lines', 'stops', 'favorites'] as const).map((filter) => (
+                <Button
+                  key={filter}
+                  className="min-h-11"
+                  aria-label={t(filter)}
+                  variant={tab === filter ? 'default' : 'ghost'}
+                  aria-pressed={tab === filter}
+                  onClick={() => {
+                    setTab(filter)
+                    setExpanded(true)
+                  }}
+                >
+                  {filter === 'favorites' ? <Star /> : t(filter)}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+        {line || station ? (
+          <motion.article
+            key={selected}
+            initial={reduced ? false : { opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="grid gap-3 py-2"
+          >
+            <div className="flex items-center gap-3">
+              {line ? (
+                <span dir="ltr" className="line-number">
+                  {line.number}
+                </span>
+              ) : (
+                <MapPin />
+              )}
+              <h3 className="flex-1 text-xl font-bold">{(line ?? station)?.names[locale]}</h3>
+              {favoriteId && (
+                <Button
+                  aria-pressed={!!saved}
+                  variant="outline"
+                  className="size-11"
+                  aria-label={t(saved ? 'unfavorite' : 'favorite')}
+                  onClick={() =>
+                    setFavorites(
+                      saved
+                        ? favorites.filter((id) => id !== favoriteId)
+                        : [...favorites, favoriteId],
+                    )
+                  }
+                >
+                  <Star fill={saved ? 'currentColor' : 'none'} />
+                </Button>
+              )}
+            </div>
+            {line && (
+              <>
+                <p>
+                  <ArrowUpRight className="inline" size={18} /> {t('destination')} · {end(line)}
+                </p>
+                <p>
+                  {t('direction')} · {line.direction}
+                </p>
+              </>
+            )}
+            {nearest && (
+              <p>
+                {t('nextStop')} · {nearest.names[locale]}
+              </p>
+            )}
+            {bus?.recorded && (
+              <p>
+                {t('updated')} · {new Date(bus.recorded).toLocaleTimeString(locale)}
+              </p>
+            )}
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock3 size={17} />
+              {t('unavailable')}
+            </p>
+            {shownBuses.map((f) => (
+              <button className="result-row" key={f.id} onClick={() => choose(f.id)}>
+                <BusFront size={19} />
+                {network.lines.find((l) => l.id === f.route)?.number} ·{' '}
+                {f.simulated ? t('simulated') : new Date(f.recorded).toLocaleTimeString(locale)}
+              </button>
+            ))}
+            {serving.map(row)}
+            {line &&
+              line.stops.map((id, i) => (
+                <button key={i} className="result-row" onClick={() => choose(id)}>
+                  <MapPin size={18} />
+                  {network.stops.find((s) => s.id === id)?.names[locale]}
+                </button>
+              ))}
+          </motion.article>
+        ) : (
+          <>
+            {!query &&
+              tab === 'all' &&
+              network.fixes.map((f) => (
+                <button
+                  type="button"
+                  key={f.id}
+                  className="result-row"
+                  onClick={() => choose(f.id)}
+                >
+                  <BusFront className="text-primary" />
+                  <strong>{network.lines.find((l) => l.id === f.route)?.number}</strong>
+                  <span className="text-sm">
+                    {f.simulated ? t('simulated') : new Date(f.recorded).toLocaleTimeString(locale)}
+                  </span>
+                </button>
+              ))}
+            {activeLines.map(row)}
+            {activeStops.map((s) => (
+              <button key={s.id} type="button" onClick={() => choose(s.id)} className="result-row">
+                <MapPin size={18} />
+                <span className="flex-1">{s.names[locale]}</span>
+                {location && (
+                  <small>
+                    {distance(location.point, s.point)} {t('meters')}
+                  </small>
+                )}
+              </button>
+            ))}
+            {!activeLines.length && !activeStops.length && (
+              <div
+                role="status"
+                className="grid justify-items-center gap-3 p-5 text-center text-muted-foreground"
+              >
+                <Route />
+                {t(tab === 'favorites' ? 'noneSaved' : query ? 'noResults' : 'noService')}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </main>
+  )
+}

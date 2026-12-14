@@ -17,6 +17,10 @@ Visit http://localhost:3000. The Next.js App Router shell uses React, Tailwind C
 
 ## Configure and verify
 
+To preview the map with six fictional stops and two sample buses, set `DEMO_MODE=true` in `apps/web/.env.local` and restart the web server. Visit http://localhost:3000/demo. Only a loopback app origin enables this fixture page. It has no access to operational data. The passenger page at `/map` requires an account.
+
+For street tiles, set `NEXT_PUBLIC_TILE_URL` to an HTTPS raster template containing `{z}/{x}/{y}` and set `NEXT_PUBLIC_TILE_ATTRIBUTION` to the required credit. Without a provider, lines and stops render over a neutral background. See [the provider policy](docs/data-sources.md) before enabling public tile requests.
+
 Copy `config/environment.example` to `apps/web/.env.local` for service configuration. The shell works with no credentials. See [local services and deployment](docs/deployment.md) for variables, Google OAuth and hosting considerations.
 
 For local authentication, follow [database setup](docs/database.md). Open the verification message at http://127.0.0.1:54324 in the same browser. Google sign-in requires a configured provider and `GOOGLE_AUTH_ENABLED=true`. Do not put a Google client secret in the web app.

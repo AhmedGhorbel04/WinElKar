@@ -1,8 +1,10 @@
 import type { Language } from '@winelkar/validation'
 import { labels } from './auth'
+import { labels as transit } from '../transit/labels'
 export const messages = {
   en: {
     ...labels.en,
+    ...transit.en,
     retry: 'Try again',
     city: 'Sfax, Tunisia',
     title: 'Find your bus in Sfax',
@@ -15,6 +17,7 @@ export const messages = {
   },
   fr: {
     ...labels.fr,
+    ...transit.fr,
     retry: 'Réessayer',
     city: 'Sfax, Tunisie',
     title: 'Trouvez votre bus à Sfax',
@@ -27,6 +30,7 @@ export const messages = {
   },
   ar: {
     ...labels.ar,
+    ...transit.ar,
     retry: 'عاود جرّب',
     city: 'صفاقس، تونس',
     title: 'لوّج على كارك في صفاقس',

@@ -5,6 +5,8 @@ import { Brand } from '@/components/brand'
 import { Language } from '@/components/language'
 import { AuthForm } from '@/components/auth-form'
 import { authConfig } from '@/lib/settings'
+import { previewEnabled } from '@/lib/preview'
+import Link from 'next/link'
 export default async function Home({
   searchParams,
 }: {
@@ -22,6 +24,14 @@ export default async function Home({
         </p>
         <h1 className="text-4xl font-bold leading-tight md:text-6xl">{t('title')}</h1>
         <Language />
+        {previewEnabled() && (
+          <Link
+            href="/demo"
+            className="inline-flex min-h-11 items-center font-bold text-primary underline"
+          >
+            {t('demoOnly')}
+          </Link>
+        )}
         {notice === 'failed' && <p role="alert">{t('failed')}</p>}
         {authConfig ? (
           <AuthForm googleEnabled={process.env.GOOGLE_AUTH_ENABLED === 'true'} />

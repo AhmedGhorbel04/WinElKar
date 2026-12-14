@@ -4,6 +4,8 @@ For integration tests, complete the [local database setup](database.md), enable 
 
 External Google consent and real authenticator devices need separate manual checks. Keep test traces and Mailpit private.
 
+The Playwright server enables a read-only local preview on `/demo`. Map tests block public OpenStreetMap tile requests and check route overlays, marker selection, search and permission handling without network tiles. Verify the chosen provider separately during a manual map session.
+
 Set `PLAYWRIGHT_CHANNEL=chrome` to use a locally installed Chrome instead of downloading Chromium.
 
 Install dependencies with `pnpm install --frozen-lockfile`. Install a matching Chromium with `pnpm exec playwright install chromium` and run `pnpm check`. Use `pnpm format:check` separately. CI runs both commands.
