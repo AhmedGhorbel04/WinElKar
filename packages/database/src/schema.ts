@@ -1,558 +1,942 @@
-// Generated from the migrated PostgreSQL catalog. See docs/database.md to regenerate.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
 export type Database = {
   public: {
     Tables: {
-      position_history: {
+      audit_logs: {
         Row: {
-          id: string
-          trip_id: string
-          location: unknown
-          recorded_at: string
+          actor_id: string | null
           created_at: string
+          id: string
+          operation: string
+          resource: string
+          resource_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          trip_id: string
-          location: unknown
-          recorded_at: string
+          actor_id?: string | null
           created_at?: string
+          id?: string
+          operation: string
+          resource: string
+          resource_id?: string | null
           updated_at?: string
         }
         Update: {
-          id?: string
-          trip_id?: string
-          location?: unknown
-          recorded_at?: string
+          actor_id?: string | null
           created_at?: string
+          id?: string
+          operation?: string
+          resource?: string
+          resource_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'audit_logs_actor_id_fkey'
+            columns: ['actor_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
-      profiles: {
+      cities: {
         Row: {
-          id: string
-          display_name: string
-          preferred_language: string
-          role: string
+          center: unknown
           created_at: string
+          id: string
+          name_ar: string
+          name_en: string
+          name_fr: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id: string
-          display_name: string
-          preferred_language?: string
-          role?: string
+          center: unknown
           created_at?: string
+          id?: string
+          name_ar: string
+          name_en: string
+          name_fr: string
           updated_at?: string
         }
         Update: {
-          id?: string
-          display_name?: string
-          preferred_language?: string
-          role?: string
+          center?: unknown
           created_at?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+          name_fr?: string
           updated_at?: string
         }
-        Relationships: []
-      }
-      drivers: {
-        Row: { id: string; status: string; created_at: string; updated_at: string }
-        Insert: { id: string; status?: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; status?: string; created_at?: string; updated_at?: string }
         Relationships: []
       }
       driver_assignments: {
         Row: {
-          id: string
+          created_at: string
           driver_id: string
-          vehicle_id: string
+          id: string
           route_id: string
+          updated_at: string
           valid_from: string
           valid_until: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          driver_id: string
           vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          driver_id: string
+          id?: string
           route_id: string
+          updated_at?: string
           valid_from?: string
           valid_until?: string | null
-          created_at?: string
-          updated_at?: string
+          vehicle_id: string
         }
         Update: {
-          id?: string
+          created_at?: string
           driver_id?: string
-          vehicle_id?: string
+          id?: string
           route_id?: string
+          updated_at?: string
           valid_from?: string
           valid_until?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      trips: {
-        Row: {
-          id: string
-          assignment_id: string
-          vehicle_id: string
-          driver_id: string
-          calendar_id: string | null
-          started_at: string
-          ended_at: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          assignment_id: string
-          vehicle_id: string
-          driver_id: string
-          calendar_id?: string | null
-          started_at?: string
-          ended_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          assignment_id?: string
           vehicle_id?: string
-          driver_id?: string
-          calendar_id?: string | null
-          started_at?: string
-          ended_at?: string | null
-          created_at?: string
-          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'driver_assignments_driver_id_fkey'
+            columns: ['driver_id']
+            isOneToOne: false
+            referencedRelation: 'drivers'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'driver_assignments_route_id_fkey'
+            columns: ['route_id']
+            isOneToOne: false
+            referencedRelation: 'routes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'driver_assignments_vehicle_id_fkey'
+            columns: ['vehicle_id']
+            isOneToOne: false
+            referencedRelation: 'vehicles'
+            referencedColumns: ['id']
+          },
+        ]
       }
-      audit_logs: {
+      drivers: {
         Row: {
+          created_at: string
           id: string
-          actor_id: string | null
-          operation: string
-          resource: string
-          resource_id: string | null
-          created_at: string
+          status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          actor_id?: string | null
-          operation: string
-          resource: string
-          resource_id?: string | null
           created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          actor_id?: string | null
-          operation?: string
-          resource?: string
-          resource_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      transport_operators: {
-        Row: { id: string; name: string; created_at: string; updated_at: string }
-        Insert: { id?: string; name: string; created_at?: string; updated_at?: string }
-        Update: { id?: string; name?: string; created_at?: string; updated_at?: string }
-        Relationships: []
-      }
-      routes: {
-        Row: {
           id: string
-          operator_id: string
-          city_id: string
-          number: string
-          name_ar: string
-          name_fr: string
-          name_en: string
-          origin: string
-          destination: string
-          direction: string
-          active: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          operator_id: string
-          city_id: string
-          number: string
-          name_ar: string
-          name_fr: string
-          name_en: string
-          origin: string
-          destination: string
-          direction: string
-          active?: boolean
-          created_at?: string
+          status?: string
           updated_at?: string
         }
         Update: {
+          created_at?: string
           id?: string
-          operator_id?: string
-          city_id?: string
-          number?: string
-          name_ar?: string
-          name_fr?: string
-          name_en?: string
-          origin?: string
-          destination?: string
-          direction?: string
-          active?: boolean
-          created_at?: string
+          status?: string
           updated_at?: string
         }
-        Relationships: []
-      }
-      route_stops: {
-        Row: {
-          id: string
-          route_id: string
-          stop_id: string
-          position: number
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          route_id: string
-          stop_id: string
-          position: number
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          route_id?: string
-          stop_id?: string
-          position?: number
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      live_positions: {
-        Row: {
-          vehicle_id: string
-          route_id: string
-          trip_id: string
-          latitude: number
-          longitude: number
-          heading: number | null
-          speed_kmh: number | null
-          accuracy_m: number
-          recorded_at: string
-          source: string
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          vehicle_id: string
-          route_id: string
-          trip_id: string
-          latitude: number
-          longitude: number
-          heading?: number | null
-          speed_kmh?: number | null
-          accuracy_m: number
-          recorded_at: string
-          source: string
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          vehicle_id?: string
-          route_id?: string
-          trip_id?: string
-          latitude?: number
-          longitude?: number
-          heading?: number | null
-          speed_kmh?: number | null
-          accuracy_m?: number
-          recorded_at?: string
-          source?: string
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      vehicles: {
-        Row: {
-          id: string
-          operator_id: string
-          code: string
-          kind: string
-          active: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          operator_id: string
-          code: string
-          kind?: string
-          active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          operator_id?: string
-          code?: string
-          kind?: string
-          active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'drivers_id_fkey'
+            columns: ['id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       favorites: {
         Row: {
+          created_at: string
           id: string
-          user_id: string
-          stop_id: string | null
           route_id: string | null
-          created_at: string
+          stop_id: string | null
           updated_at: string
-        }
-        Insert: {
-          id?: string
           user_id: string
-          stop_id?: string | null
-          route_id?: string | null
-          created_at?: string
-          updated_at?: string
         }
-        Update: {
-          id?: string
-          user_id?: string
-          stop_id?: string | null
-          route_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      stops: {
-        Row: {
-          id: string
-          city_id: string
-          name_ar: string
-          name_fr: string
-          name_en: string
-          location: unknown
-          accessible: boolean | null
-          created_at: string
-          updated_at: string
-        }
+        ComputedFields: never
         Insert: {
-          id?: string
-          city_id: string
-          name_ar: string
-          name_fr: string
-          name_en: string
-          location: unknown
-          accessible?: boolean | null
           created_at?: string
+          id?: string
+          route_id?: string | null
+          stop_id?: string | null
           updated_at?: string
+          user_id: string
         }
         Update: {
-          id?: string
-          city_id?: string
-          name_ar?: string
-          name_fr?: string
-          name_en?: string
-          location?: unknown
-          accessible?: boolean | null
           created_at?: string
+          id?: string
+          route_id?: string | null
+          stop_id?: string | null
           updated_at?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'favorites_route_id_fkey'
+            columns: ['route_id']
+            isOneToOne: false
+            referencedRelation: 'routes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'favorites_stop_id_fkey'
+            columns: ['stop_id']
+            isOneToOne: false
+            referencedRelation: 'station_points'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'favorites_stop_id_fkey'
+            columns: ['stop_id']
+            isOneToOne: false
+            referencedRelation: 'stops'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'favorites_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      live_positions: {
+        Row: {
+          accuracy_m: number
+          created_at: string
+          heading: number | null
+          latitude: number
+          longitude: number
+          recorded_at: string
+          route_id: string
+          source: string
+          speed_kmh: number | null
+          trip_id: string
+          updated_at: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m: number
+          created_at?: string
+          heading?: number | null
+          latitude: number
+          longitude: number
+          recorded_at: string
+          route_id: string
+          source: string
+          speed_kmh?: number | null
+          trip_id: string
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          accuracy_m?: number
+          created_at?: string
+          heading?: number | null
+          latitude?: number
+          longitude?: number
+          recorded_at?: string
+          route_id?: string
+          source?: string
+          speed_kmh?: number | null
+          trip_id?: string
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'live_positions_route_id_fkey'
+            columns: ['route_id']
+            isOneToOne: false
+            referencedRelation: 'routes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'live_positions_trip_id_vehicle_id_fkey'
+            columns: ['trip_id', 'vehicle_id']
+            isOneToOne: false
+            referencedRelation: 'trips'
+            referencedColumns: ['id', 'vehicle_id']
+          },
+          {
+            foreignKeyName: 'live_positions_vehicle_id_fkey'
+            columns: ['vehicle_id']
+            isOneToOne: true
+            referencedRelation: 'vehicles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       notifications: {
         Row: {
+          created_at: string
           id: string
-          user_id: string
           message: string
           read_at: string | null
-          created_at: string
           updated_at: string
-        }
-        Insert: {
-          id?: string
           user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
           message: string
           read_at?: string | null
-          created_at?: string
           updated_at?: string
+          user_id: string
         }
         Update: {
+          created_at?: string
           id?: string
-          user_id?: string
           message?: string
           read_at?: string | null
-          created_at?: string
           updated_at?: string
+          user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
-      service_calendars: {
+      position_history: {
         Row: {
-          id: string
-          from_date: string
-          to_date: string
-          weekdays: string
           created_at: string
+          id: string
+          location: unknown
+          recorded_at: string
+          trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          from_date: string
-          to_date: string
-          weekdays: string
           created_at?: string
+          id?: string
+          location: unknown
+          recorded_at: string
+          trip_id: string
           updated_at?: string
         }
         Update: {
-          id?: string
-          from_date?: string
-          to_date?: string
-          weekdays?: string
           created_at?: string
+          id?: string
+          location?: unknown
+          recorded_at?: string
+          trip_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'position_history_trip_id_fkey'
+            columns: ['trip_id']
+            isOneToOne: false
+            referencedRelation: 'trips'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          preferred_language: string
+          role: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          id: string
+          preferred_language?: string
+          role?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          preferred_language?: string
+          role?: string
           updated_at?: string
         }
         Relationships: []
       }
       reports: {
         Row: {
-          id: string
-          user_id: string | null
           body: string
-          resolved: boolean
           created_at: string
+          id: string
+          resolved: boolean
           updated_at: string
+          user_id: string | null
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          user_id?: string | null
           body: string
-          resolved?: boolean
           created_at?: string
+          id?: string
+          resolved?: boolean
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
-          id?: string
-          user_id?: string | null
           body?: string
-          resolved?: boolean
           created_at?: string
+          id?: string
+          resolved?: boolean
           updated_at?: string
+          user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'reports_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       route_shapes: {
-        Row: { id: string; route_id: string; path: unknown; created_at: string; updated_at: string }
-        Insert: {
-          id?: string
-          route_id: string
+        Row: {
+          created_at: string
+          id: string
           path: unknown
+          route_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
           created_at?: string
+          id?: string
+          path: unknown
+          route_id: string
           updated_at?: string
         }
         Update: {
-          id?: string
-          route_id?: string
-          path?: unknown
           created_at?: string
+          id?: string
+          path?: unknown
+          route_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'route_shapes_route_id_fkey'
+            columns: ['route_id']
+            isOneToOne: true
+            referencedRelation: 'routes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      route_stops: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          route_id: string
+          stop_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          position: number
+          route_id: string
+          stop_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          route_id?: string
+          stop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'route_stops_route_id_fkey'
+            columns: ['route_id']
+            isOneToOne: false
+            referencedRelation: 'routes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'route_stops_stop_id_fkey'
+            columns: ['stop_id']
+            isOneToOne: false
+            referencedRelation: 'station_points'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'route_stops_stop_id_fkey'
+            columns: ['stop_id']
+            isOneToOne: false
+            referencedRelation: 'stops'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      routes: {
+        Row: {
+          active: boolean
+          city_id: string
+          created_at: string
+          destination: string
+          direction: string
+          id: string
+          name_ar: string
+          name_en: string
+          name_fr: string
+          number: string
+          operator_id: string
+          origin: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          city_id: string
+          created_at?: string
+          destination: string
+          direction: string
+          id?: string
+          name_ar: string
+          name_en: string
+          name_fr: string
+          number: string
+          operator_id: string
+          origin: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          city_id?: string
+          created_at?: string
+          destination?: string
+          direction?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+          name_fr?: string
+          number?: string
+          operator_id?: string
+          origin?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'routes_city_id_fkey'
+            columns: ['city_id']
+            isOneToOne: false
+            referencedRelation: 'cities'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'routes_operator_id_fkey'
+            columns: ['operator_id']
+            isOneToOne: false
+            referencedRelation: 'transport_operators'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      service_calendars: {
+        Row: {
+          created_at: string
+          from_date: string
+          id: string
+          to_date: string
+          updated_at: string
+          weekdays: unknown
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_date: string
+          id?: string
+          to_date: string
+          updated_at?: string
+          weekdays: unknown
+        }
+        Update: {
+          created_at?: string
+          from_date?: string
+          id?: string
+          to_date?: string
+          updated_at?: string
+          weekdays?: unknown
+        }
+        Relationships: []
+      }
+      stops: {
+        Row: {
+          accessible: boolean | null
+          city_id: string
+          created_at: string
+          id: string
+          location: unknown
+          name_ar: string
+          name_en: string
+          name_fr: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessible?: boolean | null
+          city_id: string
+          created_at?: string
+          id?: string
+          location: unknown
+          name_ar: string
+          name_en: string
+          name_fr: string
+          updated_at?: string
+        }
+        Update: {
+          accessible?: boolean | null
+          city_id?: string
+          created_at?: string
+          id?: string
+          location?: unknown
+          name_ar?: string
+          name_en?: string
+          name_fr?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'stops_city_id_fkey'
+            columns: ['city_id']
+            isOneToOne: false
+            referencedRelation: 'cities'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      transport_operators: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
           updated_at?: string
         }
         Relationships: []
       }
-      cities: {
+      trips: {
         Row: {
-          id: string
-          name_ar: string
-          name_fr: string
-          name_en: string
-          center: unknown
+          assignment_id: string
+          calendar_id: string | null
           created_at: string
+          driver_id: string
+          ended_at: string | null
+          id: string
+          started_at: string
+          updated_at: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          calendar_id?: string | null
+          created_at?: string
+          driver_id: string
+          ended_at?: string | null
+          id?: string
+          started_at?: string
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          assignment_id?: string
+          calendar_id?: string | null
+          created_at?: string
+          driver_id?: string
+          ended_at?: string | null
+          id?: string
+          started_at?: string
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'trips_assignment_id_vehicle_id_driver_id_fkey'
+            columns: ['assignment_id', 'vehicle_id', 'driver_id']
+            isOneToOne: false
+            referencedRelation: 'driver_assignments'
+            referencedColumns: ['id', 'vehicle_id', 'driver_id']
+          },
+          {
+            foreignKeyName: 'trips_calendar_id_fkey'
+            columns: ['calendar_id']
+            isOneToOne: false
+            referencedRelation: 'service_calendars'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      vehicles: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          kind: string
+          operator_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          name_ar: string
-          name_fr: string
-          name_en: string
-          center: unknown
+          active?: boolean
+          code: string
           created_at?: string
+          id?: string
+          kind?: string
+          operator_id: string
           updated_at?: string
         }
         Update: {
-          id?: string
-          name_ar?: string
-          name_fr?: string
-          name_en?: string
-          center?: unknown
+          active?: boolean
+          code?: string
           created_at?: string
+          id?: string
+          kind?: string
+          operator_id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'vehicles_operator_id_fkey'
+            columns: ['operator_id']
+            isOneToOne: false
+            referencedRelation: 'transport_operators'
+            referencedColumns: ['id']
+          },
+        ]
       }
     }
     Views: {
       route_lines: {
-        Row: { route_id: string | null; shape: string | null }
-        Insert: { route_id?: string | null; shape?: string | null }
-        Update: { route_id?: string | null; shape?: string | null }
-        Relationships: []
+        Row: {
+          route_id: string
+          shape: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          route_id?: string | null
+          shape?: never
+        }
+        Update: {
+          route_id?: string | null
+          shape?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'route_shapes_route_id_fkey'
+            columns: ['route_id']
+            isOneToOne: true
+            referencedRelation: 'routes'
+            referencedColumns: ['id']
+          },
+        ]
       }
       station_points: {
         Row: {
-          id: string | null
-          city_id: string | null
-          name_ar: string | null
-          name_fr: string | null
-          name_en: string | null
           accessible: boolean | null
-          longitude: number | null
+          city_id: string
+          id: string
           latitude: number | null
+          longitude: number | null
+          name_ar: string
+          name_en: string
+          name_fr: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string | null
-          city_id?: string | null
-          name_ar?: string | null
-          name_fr?: string | null
-          name_en?: string | null
           accessible?: boolean | null
-          longitude?: number | null
-          latitude?: number | null
+          city_id?: string | null
+          id?: string | null
+          latitude?: never
+          longitude?: never
+          name_ar?: string | null
+          name_en?: string | null
+          name_fr?: string | null
         }
         Update: {
-          id?: string | null
-          city_id?: string | null
-          name_ar?: string | null
-          name_fr?: string | null
-          name_en?: string | null
           accessible?: boolean | null
-          longitude?: number | null
-          latitude?: number | null
+          city_id?: string | null
+          id?: string | null
+          latitude?: never
+          longitude?: never
+          name_ar?: string | null
+          name_en?: string | null
+          name_fr?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'stops_city_id_fkey'
+            columns: ['city_id']
+            isOneToOne: false
+            referencedRelation: 'cities'
+            referencedColumns: ['id']
+          },
+        ]
       }
     }
-    Functions: { remove_my_account: { Args: Record<never, never>; Returns: undefined } }
-    Enums: Record<never, never>
-    CompositeTypes: Record<never, never>
+    Functions: {
+      remove_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

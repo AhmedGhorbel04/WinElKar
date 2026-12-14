@@ -38,6 +38,7 @@ test('email verification, profile, logout, password login and recovery', async (
   request,
 }) => {
   test.setTimeout(90000)
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort())
   const address = 'test-' + randomUUID() + '@example.test'
   const password = randomUUID() + 'w8A'
   await page.goto('/')
@@ -47,7 +48,7 @@ test('email verification, profile, logout, password login and recovery', async (
   await page.locator('#email').fill(address)
   await page.locator('#password').fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByRole('alert')).toContainText('Check your inbox')
+  await expect(page.locator('form').getByRole('alert')).toContainText('Check your inbox')
   await page.goto(await emailLink(request, address, 'signup'))
   await expect(page).toHaveURL(/\/map$/)
   await page.goto('/admin')
@@ -67,7 +68,7 @@ test('email verification, profile, logout, password login and recovery', async (
   await page.getByRole('button', { name: 'Forgot password?' }).click()
   await page.locator('#email').fill(address)
   await page.getByRole('button', { name: 'Send recovery link' }).click()
-  await expect(page.getByRole('alert')).toContainText('Check your inbox')
+  await expect(page.locator('form').getByRole('alert')).toContainText('Check your inbox')
   await page.goto(await emailLink(request, address, 'recovery'))
   await expect(page).toHaveURL(/\/account\/reset$/)
   await page.locator('#password').fill(randomUUID() + 'bY9')

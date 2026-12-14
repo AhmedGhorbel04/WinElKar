@@ -1,5 +1,9 @@
 # Trust boundaries and release checks
 
+The web proxy refreshes session cookies and sets a per-request script nonce, frame restrictions and private cache controls. Server routes verify the user with Supabase Auth. Database policies check the profile and admin assurance level independently. Passenger removal requires an active session created within five minutes. Staff accounts need an administrative review to preserve trip records.
+
+The fixture preview reads a bundled fictional dataset only. It requires an explicit demo setting and a local application origin. Operational pages still require a registered user. Never use the preview to authorize a write.
+
 Browser bundles, device state, registration metadata and GPS payloads are untrusted. A publishable Supabase key identifies a project. Each request still needs authorization.
 
 | Threat                        | Control to verify                                                                                                                |
