@@ -10,6 +10,19 @@ The local repository starts on `main`. GitHub accepted the SSH key for `AhmedGho
 - Tested `.gitignore` with 20 paths that should stay local and 9 paths that should remain visible to Git. All passed.
 - Application tests, linting, type checking and builds have no targets yet.
 
-## Next milestone
+## Development checklist
 
-Read the project specification when supplied, check its skill requirements and implement the first milestone.
+| Phase | Status | Evidence or outstanding work |
+| --- | --- | --- |
+| 0 Research | Implemented | Reviewed the brief, dependencies, architecture, security and Sfax catalogs. Docker Engine 29.8.1 started. No application targets yet |
+| 1 Foundation | Not started | Workspace and web shell |
+| 2 Authentication | Not started | Supabase, access policies, accounts |
+| 3 Map | Not started | Passenger map and discovery |
+| 4 Tracking | Not started | GPS pipeline and simulator |
+| 5 Driver | Not started | Expo and device tests |
+| 6 Administration | Not started | Fleet and operations |
+| 7 Passenger tools | Not started | Journey planning and estimates |
+| 8 Readiness | Not started | Offline, accessibility, performance and deployment review |
+| Official live data | Blocked | No verified feed or operator permission |
+
+Use **In progress** for partial work, **Implemented** for completed code and **Tested** only for checks executed successfully. See the [roadmap](docs/roadmap.md) for acceptance criteria.
