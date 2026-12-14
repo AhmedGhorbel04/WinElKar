@@ -34,6 +34,10 @@ key.properties
 # Dependencies and generated output
 node_modules/
 .pnpm-store/
+.pnpm-debug.log*
+/.cache/
+/.tools/
+.supabase/
 .next/
 .nuxt/
 .turbo/

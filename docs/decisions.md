@@ -5,3 +5,4 @@
 - Use the Expo SDK's own React Native compatibility matrix when adding the driver workspace. Avoid forcing a single renderer version across native and web.
 - Keep a credential-free environment template locally. Generate it from tracked configuration if needed. Do not track environment files.
 - Require a separate environment for synthetic GPS. Never use a demo toggle to bypass authentication on operational routes.
+- ESLint 9 is the last common version accepted by the React, accessibility and import plugins in the Next.js preset. It is past support. Recheck their peer ranges before upgrading the preset or replacing the plugins.

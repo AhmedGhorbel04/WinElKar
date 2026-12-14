@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/cairo';
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--subtle);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+  --color-destructive: var(--error);
+}
+:root {
+  --background: #f8fafc;
+  --foreground: #102f2b;
+  --card: white;
+  --muted: #e8f4ef;
+  --subtle: #506560;
+  --primary: #047857;
+  --on-primary: white;
+  --border: #c6d8d3;
+  --error: #af2a23;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #0e201e;
+    --foreground: #f3faf8;
+    --card: #162f2b;
+    --muted: #213f38;
+    --subtle: #b6ccc6;
+    --primary: #67e5b8;
+    --on-primary: #063e30;
+    --border: #44635a;
+    --error: #ffaaa4;
+  }
+}
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter Variable', 'Cairo Variable', sans-serif;
+  }
+  :lang(ar) {
+    font-family: 'Cairo Variable', 'Inter Variable', sans-serif;
+  }
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+  button,
+  a,
+  select {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
