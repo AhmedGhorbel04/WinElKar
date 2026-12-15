@@ -1,4 +1,6 @@
 'use client'
+import { useTracking } from './use-tracking'
+import { freshness, symbols } from './tracking'
 import dynamic from 'next/dynamic'
 import './transit.css'
 import Link from 'next/link'
@@ -32,7 +34,20 @@ const MapView = dynamic(() => import('./map-view'), {
 })
 type Filter = 'all' | 'lines' | 'stops' | 'favorites'
 type Props = { initial: Network; brand: ReactNode; language: ReactNode; failure?: boolean }
-export function Explorer({ initial: network, brand, language, failure }: Props) {
+export function Explorer({ initial, brand, language, failure }: Props) {
+  const network = useTracking(initial)
+  const [now, setNow] = useState(0)
+  useEffect(() => {
+    const tick = () => setNow(Date.now())
+    const id = setInterval(tick, 1000)
+    tick()
+    return () => clearInterval(id)
+  }, [])
+  function status(f: Network['fixes'][number]) {
+    if (!now && !f.simulated) return '…'
+    const state = freshness(f, now)
+    return symbols[state] + ' ' + t(state)
+  }
   const locale = useLocale() as Language
   const t = useTranslations()
   const [value, setValue] = useState('')
@@ -80,7 +95,10 @@ export function Explorer({ initial: network, brand, language, failure }: Props) 
   const line = network.lines.find((l) => l.id === (bus?.route ?? selected))
   const station = network.stops.find((s) => s.id === selected)
   const serving = station ? network.lines.filter((l) => l.stops.includes(station.id)) : []
-  const nearest = bus && line ? nextStop(line, bus.point, network.stops) : undefined
+  const nearest =
+    bus && line && !['stale', 'offline'].includes(freshness(bus, now))
+      ? nextStop(line, bus.point, network.stops)
+      : undefined
   const sorted = location
     ? [...results.stations].sort(
         (a, b) => distance(location.point, a.point) - distance(location.point, b.point),
@@ -294,6 +312,7 @@ export function Explorer({ initial: network, brand, language, failure }: Props) 
                 {t('nextStop')} · {nearest.names[locale]}
               </p>
             )}
+            {bus && <p>{status(bus)}</p>}
             {bus?.recorded && (
               <p>
                 {t('updated')} · {new Date(bus.recorded).toLocaleTimeString(locale)}
@@ -306,8 +325,7 @@ export function Explorer({ initial: network, brand, language, failure }: Props) 
             {shownBuses.map((f) => (
               <button className="result-row" key={f.id} onClick={() => choose(f.id)}>
                 <BusFront size={19} />
-                {network.lines.find((l) => l.id === f.route)?.number} ·{' '}
-                {f.simulated ? t('simulated') : new Date(f.recorded).toLocaleTimeString(locale)}
+                {network.lines.find((l) => l.id === f.route)?.number} · {status(f)}
               </button>
             ))}
             {serving.map(row)}
@@ -332,9 +350,7 @@ export function Explorer({ initial: network, brand, language, failure }: Props) 
                 >
                   <BusFront className="text-primary" />
                   <strong>{network.lines.find((l) => l.id === f.route)?.number}</strong>
-                  <span className="text-sm">
-                    {f.simulated ? t('simulated') : new Date(f.recorded).toLocaleTimeString(locale)}
-                  </span>
+                  <span className="text-sm">{status(f)}</span>
                 </button>
               ))}
             {activeLines.map(row)}

@@ -18,7 +18,7 @@ The local repository starts on `main`. GitHub accepted the SSH key for `AhmedGho
 | 1 Foundation       | Tested      | Frozen install, lint, strict type checks, 8 Vitest cases, production build, formatting and 2 Chrome tests passed at 360 and 1440 px. CI added.                                                                                                  |
 | 2 Authentication   | Tested      | Local Supabase email signup, verification, login, recovery, profile edits and logout passed. All 20 pgTAP checks passed. Google OAuth and MFA enrollment still need testing.                                                                    |
 | 3 Map              | Tested      | 32 unit tests and 12 Playwright cases passed with local Auth, plus ESLint, types, production build and formatting. Demo overlays, search and location verified. Street tiles and operational data need a manual check. Favorites are in memory. |
-| 4 Tracking         | Not started | GPS pipeline and simulator                                                                                                                                                                                                                      |
+| 4 Tracking         | Tested      | Validated ingestion, history sampling and expiry, GPS states and simulator. Verified two drivers, passenger Realtime frames and movement after reconnect on local Supabase. See [tracking](docs/tracking.md).                                   |
 | 5 Driver           | Not started | Expo and device tests                                                                                                                                                                                                                           |
 | 6 Administration   | Not started | Fleet and operations                                                                                                                                                                                                                            |
 | 7 Passenger tools  | Not started | Journey planning and estimates                                                                                                                                                                                                                  |
@@ -26,3 +26,7 @@ The local repository starts on `main`. GitHub accepted the SSH key for `AhmedGho
 | Official live data | Blocked     | No verified feed or operator permission                                                                                                                                                                                                         |
 
 Use **In progress** for partial work, **Implemented** for completed code and **Tested** only for checks executed successfully. See the [roadmap](docs/roadmap.md) for acceptance criteria.
+
+## Phase 4 verification
+
+Formatting, lint, type checks, production build, 40 unit tests, 14 desktop and phone browser cases, 20 database access tests and the GPS transaction checks passed locally. Tested with synthetic trips and system Chromium. The hourly expiry job is registered on local Supabase. No operator feed or field GPS was tested. Next is Phase 5, the Expo driver app and physical device checks.

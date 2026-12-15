@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import type { Language } from '@winelkar/validation'
 import { Plus, Minus, LocateFixed } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { freshness, symbols } from './tracking'
 import { accuracyRing, sfax, type Network, type Point } from './network'
 
 setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString())
@@ -23,6 +24,7 @@ type Props = {
 }
 
 export default function MapView({ network, selected, choose, location, locate, focus }: Props) {
+  const lastPoints = useRef(new Map<string, Point>())
   const host = useRef<HTMLDivElement>(null)
   const instance = useRef<LibreMap | null>(null)
   const [ready, setReady] = useState(false)
@@ -110,6 +112,10 @@ export default function MapView({ network, selected, choose, location, locate, f
     const map = instance.current
     if (!ready || !map) return
     const markers: Marker[] = []
+    const transitions: Array<{ marker: Marker; from: Point; to: Point }> = []
+    const nextPoints = new Map<string, Point>()
+    const badges: Array<() => void> = []
+
     const active =
       network.fixes.find((f) => f.id === selected)?.route ??
       network.lines.find((l) => l.id === selected)?.id
@@ -136,6 +142,7 @@ export default function MapView({ network, selected, choose, location, locate, f
       label: string,
       number?: string,
       heading?: number | null,
+      fix?: Network['fixes'][number],
     ) {
       const button = document.createElement('button')
       button.type = 'button'
@@ -145,7 +152,20 @@ export default function MapView({ network, selected, choose, location, locate, f
       button.title = label
       const body = document.createElement('span')
       if (number) {
-        body.textContent = number
+        const text = document.createTextNode(number)
+        body.append(text)
+        if (fix) {
+          const update = () => {
+            const state = freshness(fix, Date.now())
+            button.dataset.vehicle = fix.id
+            button.dataset.state = state
+            button.title = t(state) + ' · ' + label
+            button.setAttribute('aria-label', button.title)
+            text.data = symbols[state] + ' ' + number
+          }
+          update()
+          badges.push(update)
+        }
         if (heading != null) {
           const arrow = document.createElement('i')
           arrow.setAttribute('aria-hidden', 'true')
@@ -155,21 +175,41 @@ export default function MapView({ network, selected, choose, location, locate, f
       }
       button.append(body)
       button.onclick = () => choose(id)
-      markers.push(new Marker({ element: button }).setLngLat(point).addTo(map!))
+      const from = lastPoints.current.get(id)
+      const animate = number && from && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      const pin = new Marker({ element: button }).setLngLat(animate ? from : point).addTo(map!)
+      if (number) nextPoints.set(id, point)
+      if (animate) transitions.push({ marker: pin, from, to: point })
+      markers.push(pin)
     }
     for (const s of network.stops) marker(s.point, s.id, s.names[locale])
     for (const f of network.fixes) {
       const line = network.lines.find((l) => l.id === f.route)
       if (line)
-        marker(
-          f.point,
-          f.id,
-          [f.simulated ? t('simulated') : '', line.number, line.names[locale]].join(' '),
-          line.number,
-          f.heading,
-        )
+        marker(f.point, f.id, [line.number, line.names[locale]].join(' '), line.number, f.heading, {
+          ...f,
+        })
     }
-    return () => markers.forEach((m) => m.remove())
+    lastPoints.current = nextPoints
+    const timer = setInterval(() => badges.forEach((update) => update()), 1000)
+    const start = performance.now()
+    let frame = 0
+    function move(time: number) {
+      const fraction = Math.min(1, Math.max(0, (time - start) / 750))
+      for (const { marker, from, to } of transitions) {
+        marker.setLngLat([
+          from[0] + fraction * (to[0] - from[0]),
+          from[1] + fraction * (to[1] - from[1]),
+        ])
+      }
+      if (fraction < 1) frame = requestAnimationFrame(move)
+    }
+    if (transitions.length) frame = requestAnimationFrame(move)
+    return () => {
+      clearInterval(timer)
+      cancelAnimationFrame(frame)
+      markers.forEach((m) => m.remove())
+    }
   }, [network, selected, ready, choose, locale, t])
   useEffect(() => {
     const map = instance.current

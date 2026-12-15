@@ -20,7 +20,13 @@ export type Fix = {
   simulated: boolean
   speed: number | null
 }
-export type Network = { stops: Stop[]; lines: Line[]; fixes: Fix[]; demo: boolean }
+export type Network = {
+  stops: Stop[]
+  lines: Line[]
+  fixes: Fix[]
+  demo: boolean
+  allowSimulation?: boolean
+}
 export const sfax: Point = [10.7603, 34.7406]
 export const empty: Network = { stops: [], lines: [], fixes: [], demo: false }
 export function distance([lon, lat]: Point, [lon2, lat2]: Point) {

@@ -45,3 +45,12 @@ test('canvas, numbered markers, recenter and RTL', async ({ page, context }) => 
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+test('demo vehicles move while remaining clearly marked', async ({ page }) => {
+  await page.goto('/demo')
+  await page.getByRole('button', { name: 'English' }).click()
+  const pin = page.locator('.vehicle-pin').filter({ hasText: 'D1' })
+  await expect(pin).toHaveAccessibleName(/Simulated/)
+  const initial = await pin.getAttribute('style')
+  await expect.poll(() => pin.getAttribute('style'), { timeout: 10000 }).not.toBe(initial)
+  await expect(pin).toHaveAccessibleName(/Simulated/)
+})

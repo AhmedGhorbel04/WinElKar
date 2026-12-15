@@ -25,4 +25,4 @@ Copy `config/environment.example` to `apps/web/.env.local` for service configura
 
 For local authentication, follow [database setup](docs/database.md). Open the verification message at http://127.0.0.1:54324 in the same browser. Google sign-in requires a configured provider and `GOOGLE_AUTH_ENABLED=true`. Do not put a Google client secret in the web app.
 
-Run `pnpm exec playwright install chromium` and `pnpm check`. See [testing](docs/testing.md) for individual commands, [API contracts](docs/api.md) and the [driver test plan](docs/driver-app.md). The simulator and native client come after tracking is available.
+Run `pnpm exec playwright install chromium` and `pnpm check`. See [testing](docs/testing.md) for individual commands, [API contracts](docs/api.md) and the [driver test plan](docs/driver-app.md). See [GPS tracking](docs/tracking.md) for the simulator and database checks.

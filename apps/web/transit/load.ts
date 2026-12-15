@@ -1,7 +1,9 @@
 import 'server-only'
+import { columns, position } from './tracking'
+import { previewEnabled } from '@/lib/preview'
 import { z } from 'zod'
 import type { requireAccount } from '@/lib/session'
-import { empty, type Network, type Fix } from './network'
+import { empty, type Network } from './network'
 
 const shape = z.object({
   type: z.literal('LineString'),
@@ -41,6 +43,10 @@ export async function getNetwork(db: Client): Promise<Network> {
   )
   const ids = routes.data.map((l) => l.id)
   if (!ids.length) return { ...empty, stops }
+  const allowSimulation =
+    previewEnabled() &&
+    ['127.0.0.1', 'localhost'].includes(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname)
+  const live = db.from('live_positions').select(columns).in('route_id', ids)
   const [shapes, sequence, positions] = await Promise.all([
     db.from('route_lines').select('*').in('route_id', ids),
     db
@@ -48,11 +54,7 @@ export async function getNetwork(db: Client): Promise<Network> {
       .select('route_id,position,stop_id')
       .in('route_id', ids)
       .order('position'),
-    db
-      .from('live_positions')
-      .select('vehicle_id,route_id,latitude,longitude,speed_kmh,recorded_at,heading,source')
-      .in('route_id', ids)
-      .neq('source', 'simulator'),
+    allowSimulation ? live : live.neq('source', 'simulator'),
   ])
   if (shapes.error || sequence.error || positions.error) throw new Error('routes')
   return {
@@ -69,14 +71,7 @@ export async function getNetwork(db: Client): Promise<Network> {
         shape.safeParse(shapes.data.find((s) => s.route_id === l.id)?.shape).data?.coordinates ??
         [],
     })),
-    fixes: positions.data.map((p): Fix => ({
-      id: p.vehicle_id,
-      route: p.route_id,
-      point: [p.longitude, p.latitude],
-      heading: p.heading,
-      speed: p.speed_kmh,
-      recorded: p.recorded_at,
-      simulated: false,
-    })),
+    allowSimulation,
+    fixes: positions.data.map(position),
   }
 }

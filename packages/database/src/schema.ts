@@ -823,6 +823,7 @@ export type Database = {
       }
     }
     Functions: {
+      ingest_position: { Args: { fix: Json }; Returns: string }
       remove_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
