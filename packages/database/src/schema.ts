@@ -823,6 +823,9 @@ export type Database = {
       }
     }
     Functions: {
+      driver_duties: { Args: Record<PropertyKey, never>; Returns: Json }
+      start_trip: { Args: { assignment: string }; Returns: string | null }
+      end_trip: { Args: { trip: string }; Returns: boolean }
       ingest_position: { Args: { fix: Json }; Returns: string }
       remove_my_account: { Args: Record<PropertyKey, never>; Returns: undefined }
     }

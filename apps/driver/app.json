@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "WinElKar Driver",
+    "slug": "winelkar-driver",
+    "platforms": ["android", "ios"],
+    "scheme": "winelkar-driver",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "ios": { "bundleIdentifier": "tn.winelkar.driver" },
+    "android": { "package": "tn.winelkar.driver" },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Show your assigned bus on the passenger map during your trip.",
+          "locationAlwaysAndWhenInUsePermission": "Share your assigned bus location during an active trip even when your screen is locked.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ]
+  }
+}

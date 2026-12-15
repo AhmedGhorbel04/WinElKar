@@ -22,8 +22,20 @@ begin
     values(route,operator_id,city,'D1','س','S','S','A','B','AB');
   insert into public.driver_assignments(id,driver_id,vehicle_id,route_id,valid_from)
     values(assignment,driver,vehicle,route,now()-interval '1 hour');
-  insert into public.trips(id,assignment_id,vehicle_id,driver_id,started_at)
-    values(trip,assignment,vehicle,driver,now()-interval '1 hour');
+  set local role authenticated;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',passenger)::text,true);
+  assert public.driver_duties()='[]'::jsonb;
+  assert public.start_trip(assignment) is null;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',driver)::text,true);
+  assert public.start_trip(gen_random_uuid()) is null;
+  trip := public.start_trip(assignment);
+  assert trip is not null;
+  assert public.driver_duties()->0->>'trip'=trip::text;
+  assert public.start_trip(assignment) is null;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',passenger)::text,true);
+  assert not public.end_trip(trip);
+  reset role;
+  update public.trips set started_at=now()-interval '1 hour' where id=trip;
   fix := jsonb_build_object('vehicle_id',vehicle,'trip_id',trip,'source','driver_phone','latitude',34,
     'longitude',10,'heading',20,'speed_kmh',30,'accuracy_m',5,
     'recorded_at',to_char((now()-interval '10 seconds') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
@@ -56,7 +68,11 @@ begin
   update public.position_history set recorded_at=now()-interval '8 days' where trip_id=trip;
   perform private.expire_positions();
   assert not exists(select from public.position_history where trip_id=trip);
-  update public.trips set ended_at=now() where id=trip;
+  set local role authenticated;
+  assert not (public.driver_duties()->0->>'eligible')::boolean;
+  assert public.end_trip(trip);
+  assert not public.end_trip(trip);
+  assert public.start_trip(assignment) is null;
   assert not exists(select from public.live_positions where vehicle_id=vehicle);
   assert public.ingest_position(fix)='forbidden';
 end $$;
