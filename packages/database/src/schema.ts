@@ -226,6 +226,8 @@ export type Database = {
           recorded_at: string
           route_id: string
           source: string
+          recent_speed: number | null
+          along_m: number | null
           speed_kmh: number | null
           trip_id: string
           updated_at: string
@@ -241,6 +243,8 @@ export type Database = {
           recorded_at: string
           route_id: string
           source: string
+          recent_speed?: number | null
+          along_m?: number | null
           speed_kmh?: number | null
           trip_id: string
           updated_at?: string
@@ -255,6 +259,8 @@ export type Database = {
           recorded_at?: string
           route_id?: string
           source?: string
+          recent_speed?: number | null
+          along_m?: number | null
           speed_kmh?: number | null
           trip_id?: string
           updated_at?: string

@@ -11,7 +11,8 @@ export function freshness(fix: Fix, now: number, limits = thresholds) {
 }
 export const symbols = { live: '●', delayed: '◷', stale: '⚠', offline: '⊘', simulated: '◇' }
 
-export const columns = 'vehicle_id,route_id,latitude,longitude,speed_kmh,recorded_at,heading,source'
+export const columns =
+  'vehicle_id,route_id,latitude,longitude,speed_kmh,recent_speed,along_m,accuracy_m,recorded_at,heading,source'
 export function position(p: {
   vehicle_id: string
   route_id: string
@@ -19,6 +20,9 @@ export function position(p: {
   latitude: number
   heading: number | null
   speed_kmh: number | null
+  accuracy_m: number
+  recent_speed: number | null
+  along_m: number | null
   recorded_at: string
   source: string
 }): Fix {
@@ -28,6 +32,9 @@ export function position(p: {
     point: [p.longitude, p.latitude],
     heading: p.heading,
     speed: p.speed_kmh,
+    accuracy: p.accuracy_m,
+    recent: p.recent_speed,
+    progress: p.along_m,
     recorded: p.recorded_at,
     simulated: p.source === 'simulator',
   }

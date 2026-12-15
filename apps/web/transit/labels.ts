@@ -1,6 +1,17 @@
 import type { Language } from '@winelkar/validation'
 export const labels = {
   en: {
+    boarding: 'Boarding stop',
+    transfer: 'Transfer',
+    walk: 'Approximate walk · straight line',
+    noPath: 'No direct or one-transfer journey',
+    journeyEstimate: 'About {minutes} min, excluding service waits',
+    estimate: 'Estimated · {range} min',
+    report: 'Report a problem',
+    reportHint: 'Describe the line and issue without personal information.',
+    sendReport: 'Send report',
+    sentReport: 'Report sent',
+
     find: 'Bus, stop or destination',
     lines: 'Lines',
     stops: 'Stops',
@@ -45,6 +56,17 @@ export const labels = {
     demoOnly: 'Preview demo',
   },
   fr: {
+    boarding: 'Arrêt de départ',
+    transfer: 'Correspondance',
+    walk: 'Marche approximative · à vol d’oiseau',
+    noPath: 'Aucun trajet direct ou à une correspondance',
+    journeyEstimate: 'Environ {minutes} min, hors attente',
+    estimate: 'Estimation · {range} min',
+    report: 'Signaler un problème',
+    reportHint: 'Décrivez la ligne et le problème sans données personnelles.',
+    sendReport: 'Envoyer',
+    sentReport: 'Signalement envoyé',
+
     find: 'Bus, arrêt ou destination',
     lines: 'Lignes',
     stops: 'Arrêts',
@@ -89,6 +111,17 @@ export const labels = {
     demoOnly: 'Voir la démo',
   },
   ar: {
+    boarding: 'محطة الركوب',
+    transfer: 'تبديل الحافلة',
+    walk: 'مسافة المشي التقريبية بخط مستقيم',
+    noPath: 'لا توجد رحلة مباشرة أو بتبديل واحد',
+    journeyEstimate: 'حوالي {minutes} دقيقة دون انتظار الحافلة',
+    estimate: 'تقدير · {range} دقيقة',
+    report: 'بلّغ عن مشكل',
+    reportHint: 'اذكر الخط والمشكل دون معلومات شخصية.',
+    sendReport: 'إرسال البلاغ',
+    sentReport: 'تم إرسال البلاغ',
+
     find: 'كار، محطّة أو وجهة',
     lines: 'الخطوط',
     stops: 'المحطّات',

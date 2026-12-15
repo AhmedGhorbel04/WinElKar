@@ -17,6 +17,9 @@ export type Fix = {
   point: Point
   heading: number | null
   recorded: string
+  accuracy?: number
+  recent?: number | null
+  progress?: number | null
   simulated: boolean
   speed: number | null
 }
@@ -68,30 +71,34 @@ export function accuracyRing([lng, lat]: Point, meters: number): Point[] {
 export function nextStop(line: Line, fix: Point, stops: Stop[]) {
   const ordered = line.stops.flatMap((id) => stops.filter((s) => s.id === id))
   if (ordered.length < 2 || line.path.length < 2) return
-  const locate = ([x, y]: Point) => {
-    let along = 0,
-      best = Infinity,
-      result = 0
-    for (let i = 1; i < line.path.length; i++) {
-      const start = line.path[i - 1]!,
-        end = line.path[i]!
-      const dx = end[0] - start[0],
-        dy = end[1] - start[1]
-      const f = Math.min(
-        1,
-        Math.max(0, ((x - start[0]) * dx + (y - start[1]) * dy) / (dx * dx + dy * dy || 1)),
-      )
-      const d = distance([x, y], [start[0] + dx * f, start[1] + dy * f])
-      const length = distance(start, end)
-      if (d < best) {
-        best = d
-        result = along + length * f
-      }
-      along += length
-    }
-    return { offset: best, along: result }
-  }
+  const locate = (point: Point) => project(line, point)
   const pos = locate(fix)
   if (pos.offset > 100) return
   return ordered.find((stop) => locate(stop.point).along >= pos.along - 5)
+}
+
+export function project(line: Line, [x, y]: Point) {
+  let along = 0,
+    best = Infinity,
+    result = 0,
+    heading = 0
+  for (let i = 1; i < line.path.length; i++) {
+    const start = line.path[i - 1]!,
+      end = line.path[i]!
+    const dx = end[0] - start[0],
+      dy = end[1] - start[1]
+    const f = Math.min(
+      1,
+      Math.max(0, ((x - start[0]) * dx + (y - start[1]) * dy) / (dx * dx + dy * dy || 1)),
+    )
+    const d = distance([x, y], [start[0] + dx * f, start[1] + dy * f])
+    const length = distance(start, end)
+    if (d < best) {
+      best = d
+      result = along + length * f
+      heading = (360 + (Math.atan2(dx * Math.cos((y * Math.PI) / 180), dy) * 180) / Math.PI) % 360
+    }
+    along += length
+  }
+  return { offset: best, along: result, heading }
 }

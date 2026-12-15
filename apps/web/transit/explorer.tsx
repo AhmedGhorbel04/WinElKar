@@ -1,6 +1,9 @@
 'use client'
 import { useTracking } from './use-tracking'
 import { freshness, symbols } from './tracking'
+import { arrival } from './journey'
+import { favorite } from './passenger-actions'
+import { Planner, Feedback } from './passenger-tools'
 import dynamic from 'next/dynamic'
 import './transit.css'
 import Link from 'next/link'
@@ -33,8 +36,14 @@ const MapView = dynamic(() => import('./map-view'), {
   loading: () => <Skeleton className="size-full" />,
 })
 type Filter = 'all' | 'lines' | 'stops' | 'favorites'
-type Props = { initial: Network; brand: ReactNode; language: ReactNode; failure?: boolean }
-export function Explorer({ initial, brand, language, failure }: Props) {
+type Props = {
+  initial: Network
+  brand: ReactNode
+  language: ReactNode
+  failure?: boolean
+  savedIds?: string[]
+}
+export function Explorer({ initial, brand, language, failure, savedIds }: Props) {
   const network = useTracking(initial)
   const [now, setNow] = useState(0)
   useEffect(() => {
@@ -58,7 +67,18 @@ export function Explorer({ initial, brand, language, failure }: Props) {
   const [focus, setFocus] = useState<Point>()
   const [location, setLocation] = useState<{ point: Point; accuracy: number }>()
   const [gps, setGps] = useState<'denied' | 'locating' | ''>('')
-  const [favorites, setFavorites] = useState<string[]>([])
+  const [favorites, setFavorites] = useState<string[]>(savedIds ?? [])
+  const [planning, plan] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(false)
+  useEffect(() => {
+    if (!initial.demo) return
+    try {
+      const stored = JSON.parse(localStorage.getItem('demo-favorites') ?? '[]')
+      if (Array.isArray(stored))
+        queueMicrotask(() => setFavorites(stored.filter((id) => typeof id === 'string')))
+    } catch {}
+  }, [initial.demo])
   const reduced = useReducedMotion()
   useEffect(() => {
     const timer = setTimeout(() => setQuery(value), 180)
@@ -66,6 +86,7 @@ export function Explorer({ initial, brand, language, failure }: Props) {
   }, [value])
   const choose = useCallback(
     (id: string) => {
+      plan(false)
       setSelected(id)
       setExpanded(false)
       const point =
@@ -153,6 +174,11 @@ export function Explorer({ initial, brand, language, failure }: Props) {
   )
   const favoriteId = line?.id ?? station?.id
   const saved = favoriteId && favorites.includes(favoriteId)
+  function eta(f: Network['fixes'][number], target: typeof nearest) {
+    const l = network.lines.find((l) => l.id === f.route)
+    const range = target && l && now ? arrival(f, l, target, network.stops, now) : null
+    return range ? t('estimate', { range: range.join('–') }) : t('unavailable')
+  }
   return (
     <main className="transit-app">
       <header className="transit-header">
@@ -185,6 +211,7 @@ export function Explorer({ initial, brand, language, failure }: Props) {
             placeholder={t('find')}
             value={value}
             onChange={(e) => {
+              plan(false)
               setValue(e.target.value)
               setSelected('')
               setExpanded(Boolean(e.target.value))
@@ -210,12 +237,25 @@ export function Explorer({ initial, brand, language, failure }: Props) {
         <div className="sticky top-0 z-10 bg-card pb-2">
           <div className="flex items-center justify-between gap-1">
             <h2 className="text-lg font-bold">
-              {selected ? t('selected') : query ? t('find') : t('nearby')}
+              {planning ? t('plan') : selected ? t('selected') : query ? t('find') : t('nearby')}
             </h2>
             <div className="flex">
               <Button variant="ghost" aria-label={t('locate')} className="size-11" onClick={locate}>
                 <LocateFixed />
               </Button>
+              {!selected && (
+                <Button
+                  variant="outline"
+                  className="min-h-11"
+                  aria-pressed={planning}
+                  onClick={() => {
+                    plan(!planning)
+                    setExpanded(true)
+                  }}
+                >
+                  {planning ? t('close') : t('plan')}
+                </Button>
+              )}
               {selected && (
                 <Button
                   variant="ghost"
@@ -243,7 +283,8 @@ export function Explorer({ initial, brand, language, failure }: Props) {
             </p>
           )}
           {failure && <p role="alert">{t('networkError')}</p>}
-          {!selected && (
+          {saveError && <p role="alert">{t('failed')}</p>}
+          {!selected && !planning && (
             <div className="flex flex-wrap gap-1">
               {(['all', 'lines', 'stops', 'favorites'] as const).map((filter) => (
                 <Button
@@ -263,7 +304,9 @@ export function Explorer({ initial, brand, language, failure }: Props) {
             </div>
           )}
         </div>
-        {line || station ? (
+        {planning ? (
+          <Planner network={network} location={location?.point} choose={choose} locate={locate} />
+        ) : line || station ? (
           <motion.article
             key={selected}
             initial={reduced ? false : { opacity: 0, y: 5 }}
@@ -285,13 +328,24 @@ export function Explorer({ initial, brand, language, failure }: Props) {
                   variant="outline"
                   className="size-11"
                   aria-label={t(saved ? 'unfavorite' : 'favorite')}
-                  onClick={() =>
-                    setFavorites(
-                      saved
-                        ? favorites.filter((id) => id !== favoriteId)
-                        : [...favorites, favoriteId],
-                    )
-                  }
+                  disabled={saving}
+                  onClick={async () => {
+                    setSaving(true)
+                    setSaveError(false)
+                    const next = saved
+                      ? favorites.filter((id) => id !== favoriteId)
+                      : [...favorites, favoriteId]
+                    try {
+                      if (network.demo) localStorage.setItem('demo-favorites', JSON.stringify(next))
+                      else if (!(await favorite(favoriteId, Boolean(station), !saved)))
+                        throw Error('favorite')
+                      setFavorites(next)
+                    } catch {
+                      setSaveError(true)
+                    } finally {
+                      setSaving(false)
+                    }
+                  }}
                 >
                   <Star fill={saved ? 'currentColor' : 'none'} />
                 </Button>
@@ -320,12 +374,13 @@ export function Explorer({ initial, brand, language, failure }: Props) {
             )}
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock3 size={17} />
-              {t('unavailable')}
+              {bus ? eta(bus, nearest) : station ? t('approaching') : t('unavailable')}
             </p>
             {shownBuses.map((f) => (
               <button className="result-row" key={f.id} onClick={() => choose(f.id)}>
                 <BusFront size={19} />
                 {network.lines.find((l) => l.id === f.route)?.number} · {status(f)}
+                {station && <span>{eta(f, station)}</span>}
               </button>
             ))}
             {serving.map(row)}
@@ -376,6 +431,7 @@ export function Explorer({ initial, brand, language, failure }: Props) {
             )}
           </>
         )}
+        {!network.demo && <Feedback />}
       </section>
     </main>
   )
