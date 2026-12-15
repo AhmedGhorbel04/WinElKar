@@ -755,6 +755,7 @@ export type Database = {
       }
     }
     Views: {
+      city_points: { Row: {id:string; name_ar:string; name_fr:string; name_en:string; longitude:number; latitude:number}; Relationships: [] }
       route_lines: {
         Row: {
           route_id: string
@@ -823,6 +824,7 @@ export type Database = {
       }
     }
     Functions: {
+      manage_transit: { Args: {kind:string; fields:Json}; Returns:string }
       driver_duties: { Args: Record<PropertyKey, never>; Returns: Json }
       start_trip: { Args: { assignment: string }; Returns: string | null }
       end_trip: { Args: { trip: string }; Returns: boolean }

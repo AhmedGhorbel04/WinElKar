@@ -1,4 +1,6 @@
-import { getTranslations } from 'next-intl/server'
+import { applyDriver } from '../admin/actions'
+import { word } from '../admin/words'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { requireAccount } from '@/lib/session'
 import { logout, updateProfile, deleteAccount } from '../auth/actions'
@@ -11,11 +13,13 @@ export default async function Account({
 }: {
   searchParams: Promise<{ notice?: string }>
 }) {
-  const [{ profile, user }, t, { notice }] = await Promise.all([
+  const [{ profile, user, db }, t, { notice }] = await Promise.all([
     requireAccount(),
     getTranslations(),
     searchParams,
   ])
+  const locale = await getLocale()
+  const { data: driver } = await db.from('drivers').select('status').eq('id', user.id).maybeSingle()
   return (
     <main className="mx-auto flex max-w-lg flex-col gap-6 px-6 py-10">
       <Language />
@@ -43,6 +47,19 @@ export default async function Account({
           {t('save')}
         </Button>
       </form>
+      {profile.role === 'PASSENGER' &&
+        (driver ? (
+          <p>
+            {word(locale, 'review')} ·{' '}
+            {word(locale, driver.status === 'rejected' ? 'rejected' : 'pending')}
+          </p>
+        ) : (
+          <form action={applyDriver}>
+            <Button variant="outline" type="submit">
+              {word(locale, 'apply')}
+            </Button>
+          </form>
+        ))}
       <Link href="/account/reset">{t('reset')}</Link>
       {profile.role === 'ADMIN' && <Link href="/admin">{t('admin')}</Link>}
       <form action={logout}>
