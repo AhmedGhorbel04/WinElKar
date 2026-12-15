@@ -24,7 +24,8 @@ it('moves both lines at the configured speed, waits at stops and terminates', ()
     const sample = (seconds: number, traffic = false) =>
       simulate(line, demo.stops, seconds, 36, traffic)
     expect(distance(sample(0).point, sample(10).point)).toBeCloseTo(100, -1)
-    expect(sample(65, true).speed).toBe(9)
+    const secondSegment = distance(line.path[0]!, line.path[1]!) / 10 + 2
+    expect(sample(secondSegment, true).speed).toBe(9)
     const samples = Array.from({ length: 400 }, (_, i) => sample(i))
     const start = samples.findIndex((p) => p.speed === 0)
     const pause = samples.slice(start, start + 16).filter((p) => p.speed === 0)

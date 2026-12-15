@@ -39,7 +39,8 @@ export default function MapView({ network, selected, choose, location, locate, f
       map = new LibreMap({
         container: host.current,
         center: sfax,
-        zoom: host.current.clientWidth < 500 ? 12.15 : 12.8,
+        zoom: 12.8,
+        pixelRatio: Math.min(window.devicePixelRatio, 1.5),
         maxZoom: 18,
         attributionControl: false,
         style: {
@@ -108,17 +109,16 @@ export default function MapView({ network, selected, choose, location, locate, f
       map.remove()
     }
   }, [])
+  const active =
+    network.fixes.find((f) => f.id === selected)?.route ??
+    network.lines.find((l) => l.id === selected)?.id
+  const select = useRef(choose)
+  useEffect(() => {
+    select.current = choose
+  }, [choose])
   useEffect(() => {
     const map = instance.current
     if (!ready || !map) return
-    const markers: Marker[] = []
-    const transitions: Array<{ marker: Marker; from: Point; to: Point }> = []
-    const nextPoints = new Map<string, Point>()
-    const badges: Array<() => void> = []
-
-    const active =
-      network.fixes.find((f) => f.id === selected)?.route ??
-      network.lines.find((l) => l.id === selected)?.id
     const routes = map.getSource<GeoJSONSource>('lines')
     void routes
       ?.setData({
@@ -136,6 +136,31 @@ export default function MapView({ network, selected, choose, location, locate, f
           })),
       })
       .catch(() => setTileError(true))
+  }, [network.lines, ready, active])
+  useEffect(() => {
+    const map = instance.current
+    if (!ready || !map) return
+    const pins = network.stops.map((stop) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'station-pin'
+      button.title = stop.names[locale]
+      button.setAttribute('aria-label', button.title)
+      button.setAttribute('aria-pressed', String(stop.id === selected))
+      button.append(document.createElement('span'))
+      button.onclick = () => select.current(stop.id)
+      return new Marker({ element: button }).setLngLat(stop.point).addTo(map)
+    })
+    return () => pins.forEach((pin) => pin.remove())
+  }, [network.stops, ready, locale, selected])
+  useEffect(() => {
+    const map = instance.current
+    if (!ready || !map) return
+    const markers: Marker[] = []
+    const transitions: Array<{ marker: Marker; from: Point; to: Point }> = []
+    const nextPoints = new Map<string, Point>()
+    const badges: Array<() => void> = []
+
     function marker(
       point: Point,
       id: string,
@@ -157,6 +182,7 @@ export default function MapView({ network, selected, choose, location, locate, f
         if (fix) {
           const update = () => {
             const state = freshness(fix, Date.now())
+            if (button.dataset.state === state) return
             button.dataset.vehicle = fix.id
             button.dataset.state = state
             button.title = t(state) + ' · ' + label
@@ -176,13 +202,16 @@ export default function MapView({ network, selected, choose, location, locate, f
       button.append(body)
       button.onclick = () => choose(id)
       const from = lastPoints.current.get(id)
-      const animate = number && from && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      const animate =
+        number &&
+        from &&
+        (from[0] !== point[0] || from[1] !== point[1]) &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
       const pin = new Marker({ element: button }).setLngLat(animate ? from : point).addTo(map!)
       if (number) nextPoints.set(id, point)
       if (animate) transitions.push({ marker: pin, from, to: point })
       markers.push(pin)
     }
-    for (const s of network.stops) marker(s.point, s.id, s.names[locale])
     for (const f of network.fixes) {
       const line = network.lines.find((l) => l.id === f.route)
       if (line)

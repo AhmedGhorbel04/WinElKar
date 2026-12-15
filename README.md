@@ -26,3 +26,28 @@ Copy `config/environment.example` to `apps/web/.env.local` for service configura
 For local authentication, follow [database setup](docs/database.md). Open the verification message at http://127.0.0.1:54324 in the same browser. Google sign-in requires a configured provider and `GOOGLE_AUTH_ENABLED=true`. Do not put a Google client secret in the web app.
 
 Run `pnpm exec playwright install chromium` and `pnpm check`. See [testing](docs/testing.md) for individual commands, [API contracts](docs/api.md) and the [Expo driver setup and device checks](docs/driver-app.md). See [GPS tracking](docs/tracking.md) for the simulator and database checks.
+
+## Try the demo on Windows
+
+If you have unfinished edits in WinElKar, use a separate folder. From your home directory in PowerShell with Node 22.16 installed, run
+
+```powershell
+git clone --branch work https://github.com/AhmedGhorbel04/WinElKar.git WinElKar-preview
+Set-Location WinElKar-preview
+npx pnpm@10.34.10 install --frozen-lockfile
+$env:DEMO_MODE = "true"
+$env:APP_URL = "http://localhost:3000"
+npx pnpm@10.34.10 dev
+```
+
+Open http://localhost:3000/demo, switch to English and plan a trip from Almond Garden to Star Library. Look for a transfer at Moon Gate. Save a stop, reload and check Favorites. The [passenger guide](docs/passenger.md) explains the estimates and GTFS limitations.
+
+Stop the server with Ctrl+C. To test the simulator without sending GPS data, run `node --experimental-strip-types apps/simulator/run.mjs --dry-run`. For the offline demo use the [production build instructions](docs/deployment.md). To test assignments, tracking and private reports, set up [local Supabase](docs/database.md), then follow the [admin guide](docs/operations.md) and [simulator checks](docs/tracking.md).
+
+## How it fits together
+
+The Next.js web app combines a multilingual MapLibre passenger map and an MFA-protected admin console. Administrators manage operators, routes, stops, vehicles and assignments. The Expo driver app submits GPS samples for active trips. Supabase Auth identifies each user. PostgreSQL and PostGIS enforce access and validate movement, and Supabase Realtime delivers current positions to the map.
+
+For a local database, start Docker Desktop, run `npx supabase@3.6.0 start`, then `npx supabase@3.6.0 migration up` and `node scripts/local-env.mjs`. The helper expects no existing web environment file. See [database setup](docs/database.md) before editing an existing configuration.
+
+For staging, build the `apps/web` workspace with the target public Supabase settings, configure the trusted HTTPS origin, disable demo mode and follow the [release procedure](docs/deployment.md). Public release still needs authorization. No official feed is connected. Travel times are estimates. Google sign-in requires provider configuration, and the driver app needs field tests on Android and iOS.

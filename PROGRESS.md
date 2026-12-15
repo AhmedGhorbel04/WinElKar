@@ -2,7 +2,7 @@
 
 ## Repository setup
 
-The local repository starts on `main`. GitHub accepted the SSH key for `AhmedGhorbel04`. The SSH remote `origin` points to `git@github.com:AhmedGhorbel04/WinElKar.git`.
+Initial setup used `main` and verified GitHub SSH access for `AhmedGhorbel04`. Cloud development uses `work` with an HTTPS origin.
 
 - Verified read and push permissions. The first fetch found an empty repository.
 - Saved the development workflow in [AGENTS.md](AGENTS.md).
@@ -22,7 +22,7 @@ The local repository starts on `main`. GitHub accepted the SSH key for `AhmedGho
 | 5 Driver           | Implemented | Expo SDK 55 app, assignment checks, trip controls, background task and bounded queue. Both bundles exported. Native builds and physical device verification remain open.                                                                        |
 | 6 Administration   | Tested      | Local MFA login, operator creation, mobile filtering, approval, route ordering, vehicle editing, assignment release and audit checks passed. See [operations](docs/operations.md).                                                              |
 | 7 Passenger tools  | Tested      | Direct and transfer trips, nearby stops, ETA safeguards, favorites and private reports. 51 unit tests, 16 browser cases across runs and 22 database checks passed. Synthetic GTFS import tested in a rolled-back transaction.                   |
-| 8 Readiness        | Not started | Offline, accessibility, performance and deployment review                                                                                                                                                                                       |
+| 8 Readiness        | Tested      | Desktop Chromium installation, offline recovery, clean demo build, security review and mobile Lighthouse audit. Physical phone and public release checks remain open.                                                                           |
 | Official live data | Blocked     | No verified feed or operator permission                                                                                                                                                                                                         |
 
 Use **In progress** for partial work, **Implemented** for completed code and **Tested** only for checks executed successfully. See the [roadmap](docs/roadmap.md) for acceptance criteria.
@@ -33,4 +33,14 @@ Formatting, lint, type checks, production build, 40 unit tests, 14 desktop and p
 
 ## Phase 5 verification
 
-The frozen install, formatting, lint, type checks, production web build, 48 unit tests, 14 web browser cases and 20 database access tests passed. Verified trip authorization and GPS marker removal in SQL and through a signed-in local Supabase session. The mobile tests use mocked location, storage and connectivity. Android and iOS Hermes exports and native permission configuration checks passed. No native compile, physical GPS or lock-screen test was possible in the Linux environment. Follow the [device checklist](docs/driver-app.md) before field use. The next software milestone is Phase 6 administration.
+The frozen install, formatting, lint, type checks, production web build, 48 unit tests, 14 web browser cases and 20 database access tests passed. Verified trip authorization and GPS marker removal in SQL and through a signed-in local Supabase session. The mobile tests use mocked location, storage and connectivity. Android and iOS Hermes exports and native permission configuration checks passed. No native compile, physical GPS or lock-screen test was possible in the Linux environment. Follow the [device checklist](docs/driver-app.md) before field use.
+
+## Phase 8 verification
+
+Tested the production demo without backend credentials from a clean source export using the frozen lockfile. Chromium returned no installability errors in a fresh persistent profile. Installation and launch succeeded through the DevTools protocol. Offline browser tests checked the cache allowlist, removal of vehicles, a saved favorite after reload and recovery on reconnect.
+
+Local Supabase passed 22 database tests and the GPS transaction checks. Verified admin MFA and mobile filtering, two simulated drivers, WebSocket delivery after reconnect, signed-in favorite persistence and a private report. Both Python GTFS tests passed. See [testing](docs/testing.md) for performance measurements and [deployment](docs/deployment.md) for the release checklist.
+
+Next steps require Google provider configuration, Android and iOS hardware for driver background and installed web app checks, permission to publish and an authorized data source for real service. No public release or live operator trial has taken place.
+
+The final web checks passed lint, strict types, 52 unit tests, the production build and 18 desktop and phone browser cases with local authentication. Lighthouse measured 68 performance, 100 accessibility and 100 best practices. Main-thread blocking during map startup remains a performance concern.

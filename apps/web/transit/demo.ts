@@ -47,7 +47,7 @@ export const demo: Network = {
         [10.7401, 34.7533],
         [10.744, 34.7496],
         [10.7508, 34.7474],
-        [10.754, 34.7451],
+        [10.7556, 34.74396],
         [10.7603, 34.7406],
         [10.7658, 34.7372],
         [10.7728, 34.7344],
@@ -62,7 +62,7 @@ export const demo: Network = {
       stops: ['e', 'c', 'f'],
       path: [
         [10.7426, 34.7299],
-        [10.7472, 34.734],
+        [10.749, 34.73488],
         [10.7552, 34.7379],
         [10.7603, 34.7406],
         [10.764, 34.7466],
@@ -74,7 +74,7 @@ export const demo: Network = {
     {
       id: 'demo-1',
       route: 'garden',
-      point: [10.754, 34.7451],
+      point: [10.7556, 34.74396],
       heading: 130,
       simulated: true,
       speed: 20,
@@ -83,7 +83,7 @@ export const demo: Network = {
     {
       id: 'demo-2',
       route: 'palm',
-      point: [10.7472, 34.734],
+      point: [10.749, 34.73488],
       heading: 52,
       simulated: true,
       speed: 25,

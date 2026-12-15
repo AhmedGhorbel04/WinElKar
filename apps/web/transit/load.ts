@@ -1,3 +1,4 @@
+import { pages } from '@/lib/pages'
 import 'server-only'
 import { columns, position } from './tracking'
 import { previewEnabled } from '@/lib/preview'
@@ -20,7 +21,9 @@ export async function getNetwork(db: Client): Promise<Network> {
   if (error) throw new Error('city')
   if (!city) return empty
   const [stations, routes] = await Promise.all([
-    db.from('station_points').select('*').eq('city_id', city.id).limit(1000),
+    pages((a, b) =>
+      db.from('station_points').select('*').eq('city_id', city.id).order('id').range(a, b),
+    ),
     db
       .from('routes')
       .select('*')
@@ -49,11 +52,15 @@ export async function getNetwork(db: Client): Promise<Network> {
   const live = db.from('live_positions').select(columns).in('route_id', ids)
   const [shapes, sequence, positions] = await Promise.all([
     db.from('route_lines').select('*').in('route_id', ids),
-    db
-      .from('route_stops')
-      .select('route_id,position,stop_id')
-      .in('route_id', ids)
-      .order('position'),
+    pages((a, b) =>
+      db
+        .from('route_stops')
+        .select('route_id,position,stop_id')
+        .in('route_id', ids)
+        .order('position')
+        .order('route_id')
+        .range(a, b),
+    ),
     allowSimulation ? live : live.neq('source', 'simulator'),
   ])
   if (shapes.error || sequence.error || positions.error) throw new Error('routes')

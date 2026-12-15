@@ -1,3 +1,4 @@
+import { pages } from '@/lib/pages'
 import { requireAdmin } from '@/lib/session'
 import { Dashboard } from './dashboard'
 import { Language } from '@/components/language'
@@ -24,21 +25,47 @@ export default async function Admin() {
     reports,
     audit,
   ] = await Promise.all([
-    db
-      .from('profiles')
-      .select('id,display_name,role,created_at')
-      .order('created_at', { ascending: false }),
-    db.from('drivers').select('id,status,created_at'),
+    pages((a, b) =>
+      db
+        .from('profiles')
+        .select('id,display_name,role,created_at')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(a, b),
+    ),
+    pages((a, b) => db.from('drivers').select('id,status,created_at').order('id').range(a, b)),
     db.from('city_points').select('*'),
     db.from('transport_operators').select('id,name'),
-    db.from('vehicles').select('id,operator_id,code,active'),
-    db.from('station_points').select('*'),
-    db.from('routes').select('*').order('number'),
-    db.from('route_stops').select('route_id,stop_id,position').order('position'),
-    db.from('route_lines').select('*'),
-    db.from('driver_assignments').select('*').order('created_at', { ascending: false }),
+    pages((a, b) =>
+      db.from('vehicles').select('id,operator_id,code,active').order('id').range(a, b),
+    ),
+    pages((a, b) => db.from('station_points').select('*').order('id').range(a, b)),
+    pages((a, b) => db.from('routes').select('*').order('number').order('id').range(a, b)),
+    pages((a, b) =>
+      db
+        .from('route_stops')
+        .select('route_id,stop_id,position')
+        .order('position')
+        .order('route_id')
+        .range(a, b),
+    ),
+    pages((a, b) => db.from('route_lines').select('*').order('route_id').range(a, b)),
+    pages((a, b) =>
+      db
+        .from('driver_assignments')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(a, b),
+    ),
     db.from('trips').select('*').order('started_at', { ascending: false }),
-    db.from('live_positions').select('vehicle_id,route_id,recorded_at,source'),
+    pages((a, b) =>
+      db
+        .from('live_positions')
+        .select('vehicle_id,route_id,recorded_at,source')
+        .order('vehicle_id')
+        .range(a, b),
+    ),
     db
       .from('reports')
       .select('id,body,created_at,resolved')

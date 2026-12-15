@@ -3,6 +3,25 @@ import { createServerClient } from '@supabase/ssr'
 import { authConfig } from './lib/settings'
 import { contentPolicy } from './lib/policy'
 export async function proxy(request: NextRequest) {
+  if (
+    [
+      '/offline.html',
+      '/offline.js',
+      '/offline.css',
+      '/sw.js',
+      '/icon-192.png',
+      '/icon-512.png',
+      '/manifest.webmanifest',
+    ].includes(request.nextUrl.pathname)
+  ) {
+    const response = NextResponse.next()
+    response.headers.set(
+      'Content-Security-Policy',
+      "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
+    )
+    response.headers.set('Cache-Control', 'no-cache')
+    return response
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
   const policy = contentPolicy(
     nonce,

@@ -1,4 +1,6 @@
 'use client'
+import { useOnline } from '@/components/connectivity'
+import { useTimetable } from './offline'
 import { useTracking } from './use-tracking'
 import { freshness, symbols } from './tracking'
 import { arrival } from './journey'
@@ -44,7 +46,12 @@ type Props = {
   savedIds?: string[]
 }
 export function Explorer({ initial, brand, language, failure, savedIds }: Props) {
-  const network = useTracking(initial)
+  const online = useOnline()
+  const snapshot = useTracking(initial)
+  const network = useMemo(
+    () => (online ? snapshot : { ...snapshot, fixes: [] }),
+    [online, snapshot],
+  )
   const [now, setNow] = useState(0)
   useEffect(() => {
     const tick = () => setNow(Date.now())
@@ -68,6 +75,7 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
   const [location, setLocation] = useState<{ point: Point; accuracy: number }>()
   const [gps, setGps] = useState<'denied' | 'locating' | ''>('')
   const [favorites, setFavorites] = useState<string[]>(savedIds ?? [])
+  useTimetable(initial, locale, favorites)
   const [planning, plan] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
@@ -111,7 +119,7 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
       { timeout: 10000, maximumAge: 30000 },
     )
   }
-  const results = useMemo(() => search(network, query), [network, query])
+  const results = useMemo(() => search(initial, query), [initial, query])
   const bus = network.fixes.find((f) => f.id === selected)
   const line = network.lines.find((l) => l.id === (bus?.route ?? selected))
   const station = network.stops.find((s) => s.id === selected)
@@ -120,11 +128,15 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
     bus && line && !['stale', 'offline'].includes(freshness(bus, now))
       ? nextStop(line, bus.point, network.stops)
       : undefined
-  const sorted = location
-    ? [...results.stations].sort(
-        (a, b) => distance(location.point, a.point) - distance(location.point, b.point),
-      )
-    : results.stations
+  const sorted = useMemo(
+    () =>
+      location
+        ? [...results.stations].sort(
+            (a, b) => distance(location.point, a.point) - distance(location.point, b.point),
+          )
+        : results.stations,
+    [results.stations, location],
+  )
   const activeLines =
     tab === 'stops'
       ? []
@@ -181,6 +193,7 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
   }
   return (
     <main className="transit-app">
+      <h1 className="sr-only">{t('title')}</h1>
       <header className="transit-header">
         <div className="flex items-center justify-between gap-2">
           {brand}

@@ -18,3 +18,9 @@ Browser bundles, device state, registration metadata and GPS payloads are untrus
 Review [Supabase policies](https://supabase.com/docs/guides/database/postgres/row-level-security) and [SSR authentication](https://supabase.com/docs/guides/auth/server-side/nextjs) when changing access. Test negative cases with nonprivileged sessions. Use owner access only for maintenance and first-admin provisioning. Never expose service-role credentials.
 
 Before public use, review Tunisian privacy requirements, driver consent, transport operator authorization, retention and data licenses. This design makes no legal compliance claim.
+
+## Offline storage and shared devices
+
+The service worker precaches only the offline page, its CSS and script, two icons and the manifest. It tries the network for page navigation and serves the static fallback on network failure. It does not store authenticated responses, map tiles, reports or GPS records. Never add account pages or API responses to the shell.
+
+The map saves route and stop labels, favorite flags, language, demo status and a timestamp in session storage. Navigating to another app page outside the map and demo clears this snapshot. A restored tab may preserve it. Demo favorites use local storage. Account favorites are subject to database row policies. Sign out and close tabs on shared devices. Clear site data when needed. Treat offline names and favorite flags as potentially sensitive.

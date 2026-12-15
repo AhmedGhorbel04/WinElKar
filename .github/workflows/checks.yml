@@ -16,3 +16,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm format:check
       - run: pnpm check
+      - run: python3 -B -m unittest discover -s scripts -p test_gtfs.py
+      - run: pnpm --filter @winelkar/driver bundle
+        env:
+          EXPO_OFFLINE: '1'

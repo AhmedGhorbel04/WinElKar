@@ -42,7 +42,7 @@ export function useTracking(initial: Network) {
     let timer: ReturnType<typeof setTimeout> | undefined
     // Coalesce bursts and reconcile deletes, route changes and missed events on reconnect.
     async function refresh() {
-      if (closed) return
+      if (closed || !navigator.onLine) return
       if (running) {
         pending = true
         return
@@ -68,9 +68,26 @@ export function useTracking(initial: Network) {
         void refresh()
       }, 500)
     }
-    const channel = db
-      .channel('sfax-positions')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'live_positions' }, schedule)
+    const channel = db.channel('sfax-positions')
+    // Realtime limits IN filters to 100 values. Deletes carry only the primary key.
+    for (let i = 0; i < routes.length; i += 75) {
+      const filter = 'route_id=in.(' + routes.slice(i, i + 75).join(',') + ')'
+      channel.on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'live_positions', filter },
+        schedule,
+      )
+      channel.on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'live_positions', filter },
+        schedule,
+      )
+    }
+    channel.on(
+      'postgres_changes',
+      { event: 'DELETE', schema: 'public', table: 'live_positions' },
+      schedule,
+    )
     // Authenticate before the first join so Realtime evaluates RLS as the passenger.
     async function subscribe() {
       await db.realtime.setAuth()

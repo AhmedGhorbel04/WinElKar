@@ -1,0 +1,29 @@
+body {
+  background: #edf7f1;
+  color: #102f2b;
+  font: 1.1rem/1.5 system-ui;
+  margin: 0;
+}
+main {
+  max-width: 38rem;
+  padding: 2rem;
+  margin: auto;
+}
+img {
+  border-radius: 16px;
+}
+li {
+  padding: 0.7rem;
+  border-bottom: 1px solid #bcd9ce;
+}
+a {
+  display: inline-block;
+  background: #065f46;
+  color: white;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  text-decoration: none;
+}
+h2 {
+  color: #914607;
+}
