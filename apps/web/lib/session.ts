@@ -34,6 +34,7 @@ export async function requireAccount(writable = false) {
 export async function requireAdmin() {
   const account = await requireAccount()
   if (account.profile.role !== 'ADMIN') redirect('/account')
+  if (!(await account.db.rpc('staff_verified')).data) redirect('/account')
   const { data } = await account.db.auth.mfa.getAuthenticatorAssuranceLevel()
   if (data?.currentLevel !== 'aal2') redirect('/account/mfa')
   return account

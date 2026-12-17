@@ -24,3 +24,9 @@ Before public use, review Tunisian privacy requirements, driver consent, transpo
 The service worker precaches only the offline page, its CSS and script, two icons and the manifest. It tries the network for page navigation and serves the static fallback on network failure. It does not store authenticated responses, map tiles, reports or GPS records. Never add account pages or API responses to the shell.
 
 The map saves route and stop labels, favorite flags, language, demo status and a timestamp in session storage. Navigating to another app page outside the map and demo clears this snapshot. A restored tab may preserve it. Demo favorites use local storage. Account favorites are subject to database row policies. Sign out and close tabs on shared devices. Clear site data when needed. Treat offline names and favorite flags as potentially sensitive.
+
+## Passenger registration and staff verification
+
+Local Supabase automatically confirms new passenger signups. Treat the supplied address and the automatic confirmation timestamp as unverified. New staff must use the email magic link from the profile. Only a signed magic-link session with a matching current email can record proof in the private staff table. Driver applications require that proof through row policies. Administration requires proof, the administrator role and AAL2. Existing confirmed staff and existing applicants are migrated under the previous confirmation policy. Verify identity independently before approval and never grant a role based on the typed email alone.
+
+Apply the migration before enabling automatic sign-in on hosted projects. Configure exact callback redirects, email delivery, rate limits and abuse controls. Local Mailpit is for controlled testing only. Anyone with inbox access can follow its links.

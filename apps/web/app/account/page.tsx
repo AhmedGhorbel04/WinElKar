@@ -1,4 +1,4 @@
-import { applyDriver } from '../admin/actions'
+import { applyDriver, verifyStaff } from '../admin/actions'
 import { word } from '../admin/words'
 import { getLocale, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
@@ -18,6 +18,7 @@ export default async function Account({
     getTranslations(),
     searchParams,
   ])
+  const verified = (await db.rpc('staff_verified')).data
   const locale = await getLocale()
   const { data: driver } = await db.from('drivers').select('status').eq('id', user.id).maybeSingle()
   return (
@@ -28,7 +29,7 @@ export default async function Account({
       </Link>
       <h1 className="text-3xl font-bold">{t('profile')}</h1>
       <p dir="auto">{user.email}</p>
-      {notice && ['saved', 'invalid', 'failed', 'reauth'].includes(notice) && (
+      {notice && ['saved', 'invalid', 'failed', 'reauth', 'sent'].includes(notice) && (
         <p role="status">{t(notice)}</p>
       )}
       <form className="grid gap-4" action={updateProfile}>
@@ -47,7 +48,21 @@ export default async function Account({
           {t('save')}
         </Button>
       </form>
+      {!verified && (profile.role === 'ADMIN' || (profile.role === 'PASSENGER' && !driver)) && (
+        <form action={verifyStaff} className="grid gap-2">
+          <p>{t('staffOnly')}</p>
+          <Button type="submit" variant="outline">
+            {t('staffMail')}
+          </Button>
+        </form>
+      )}
+      {profile.role === 'DRIVER' && (
+        <Link className="underline" href="/driver">
+          {t('driverPage')}
+        </Link>
+      )}
       {profile.role === 'PASSENGER' &&
+        (verified || driver) &&
         (driver ? (
           <p>
             {word(locale, 'review')} ·{' '}
@@ -61,7 +76,7 @@ export default async function Account({
           </form>
         ))}
       <Link href="/account/reset">{t('reset')}</Link>
-      {profile.role === 'ADMIN' && <Link href="/admin">{t('admin')}</Link>}
+      {profile.role === 'ADMIN' && verified && <Link href="/admin">{t('admin')}</Link>}
       <form action={logout}>
         <Button type="submit" className="min-h-11" variant="outline">
           {t('signout')}

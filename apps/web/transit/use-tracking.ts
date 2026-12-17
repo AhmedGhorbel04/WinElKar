@@ -51,8 +51,14 @@ export function useTracking(initial: Network) {
       try {
         let query = db.from('live_positions').select(columns).in('route_id', routes)
         if (!initial.allowSimulation) query = query.neq('source', 'simulator')
-        const { data } = await query
-        if (!closed && data) setNetwork({ ...initial, fixes: data.map(position) })
+        const [positions, directory] = await Promise.all([
+          query,
+          initial.city ? db.rpc('bus_directory', { city: initial.city }) : null,
+        ])
+        if (!closed && positions.data) {
+          const fixes = positions.data.map(position)
+          setNetwork((prev) => ({ ...initial, fixes, buses: directory?.data ?? prev.buses }))
+        }
       } finally {
         running = false
         if (pending) {

@@ -1,4 +1,5 @@
 'use client'
+import { getLocation, locationError } from '@/lib/location'
 import { useOnline } from '@/components/connectivity'
 import { useTimetable } from './offline'
 import { useTracking } from './use-tracking'
@@ -73,7 +74,7 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
   const [expanded, setExpanded] = useState(false)
   const [focus, setFocus] = useState<Point>()
   const [location, setLocation] = useState<{ point: Point; accuracy: number }>()
-  const [gps, setGps] = useState<'denied' | 'locating' | ''>('')
+  const [gps, setGps] = useState<ReturnType<typeof locationError> | 'locating' | ''>('')
   const [favorites, setFavorites] = useState<string[]>(savedIds ?? [])
   useTimetable(initial, locale, favorites)
   const [planning, plan] = useState(false)
@@ -105,23 +106,27 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
     },
     [network],
   )
-  function locate() {
-    if (!navigator.geolocation) return setGps('denied')
+  async function locate() {
+    if (gps === 'locating') return
     setGps('locating')
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const point: Point = [coords.longitude, coords.latitude]
-        setLocation({ point, accuracy: coords.accuracy })
-        setFocus(point)
-        setGps('')
-      },
-      () => setGps('denied'),
-      { timeout: 10000, maximumAge: 30000 },
-    )
+    try {
+      const { coords } = await getLocation()
+      const point: Point = [coords.longitude, coords.latitude]
+      setLocation({ point, accuracy: coords.accuracy })
+      setFocus(point)
+      setGps('')
+    } catch (error) {
+      setLocation(undefined)
+      setGps(locationError(error))
+    }
   }
-  const results = useMemo(() => search(initial, query), [initial, query])
+  const results = useMemo(
+    () => search({ ...initial, buses: network.buses }, query),
+    [initial, network.buses, query],
+  )
+  const info = network.buses?.find((b) => b.id === selected)
   const bus = network.fixes.find((f) => f.id === selected)
-  const line = network.lines.find((l) => l.id === (bus?.route ?? selected))
+  const line = network.lines.find((l) => l.id === (bus?.route ?? info?.route ?? selected))
   const station = network.stops.find((s) => s.id === selected)
   const serving = station ? network.lines.filter((l) => l.stops.includes(station.id)) : []
   const nearest =
@@ -293,6 +298,11 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
           {gps && (
             <p role="status" className="text-sm">
               {t(gps)}
+              {gps !== 'locating' && (
+                <Button variant="outline" onClick={locate}>
+                  {t('retry')}
+                </Button>
+              )}
             </p>
           )}
           {failure && <p role="alert">{t('networkError')}</p>}
@@ -364,6 +374,34 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
                 </Button>
               )}
             </div>
+            {info && (
+              <section className="grid gap-1 rounded-xl bg-muted p-3">
+                <strong>{info.name}</strong>
+                {info.returned && info.elapsed !== null ? (
+                  <>
+                    <p>
+                      {t('returnedAt')} ·{' '}
+                      {new Date(info.returned).toLocaleString(locale, { timeZone: 'Africa/Tunis' })}
+                    </p>
+                    <p>
+                      {t('roundTime')} ·{' '}
+                      <bdi>
+                        {[
+                          Math.floor(info.elapsed / 3600),
+                          Math.floor(info.elapsed / 60) % 60,
+                          info.elapsed % 60,
+                        ]
+                          .map((n) => String(n).padStart(2, '0'))
+                          .join(':')}
+                      </bdi>
+                    </p>
+                  </>
+                ) : (
+                  <p>{t('noReturn')}</p>
+                )}
+                {!bus && <p>{t('offline')}</p>}
+              </section>
+            )}
             {line && (
               <>
                 <p>
@@ -392,6 +430,7 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
             {shownBuses.map((f) => (
               <button className="result-row" key={f.id} onClick={() => choose(f.id)}>
                 <BusFront size={19} />
+                {network.buses?.find((b) => b.id === f.id)?.name}{' '}
                 {network.lines.find((l) => l.id === f.route)?.number} · {status(f)}
                 {station && <span>{eta(f, station)}</span>}
               </button>
@@ -407,6 +446,23 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
           </motion.article>
         ) : (
           <>
+            {tab === 'all' &&
+              results.buses.map((b) => {
+                const fix = network.fixes.find((f) => f.id === b.id)
+                return (
+                  <button
+                    key={b.id}
+                    className="result-row"
+                    type="button"
+                    onClick={() => choose(b.id)}
+                  >
+                    <BusFront />
+                    <strong>{b.name}</strong>
+                    {network.lines.find((l) => l.id === b.route)?.number} ·{' '}
+                    {fix ? status(fix) : t('offline')}
+                  </button>
+                )
+              })}
             {!query &&
               tab === 'all' &&
               network.fixes.map((f) => (
@@ -417,7 +473,10 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
                   onClick={() => choose(f.id)}
                 >
                   <BusFront className="text-primary" />
-                  <strong>{network.lines.find((l) => l.id === f.route)?.number}</strong>
+                  <strong>
+                    {network.buses?.find((b) => b.id === f.id)?.name}{' '}
+                    {network.lines.find((l) => l.id === f.route)?.number}
+                  </strong>
                   <span className="text-sm">{status(f)}</span>
                 </button>
               ))}
@@ -433,15 +492,17 @@ export function Explorer({ initial, brand, language, failure, savedIds }: Props)
                 )}
               </button>
             ))}
-            {!activeLines.length && !activeStops.length && (
-              <div
-                role="status"
-                className="grid justify-items-center gap-3 p-5 text-center text-muted-foreground"
-              >
-                <Route />
-                {t(tab === 'favorites' ? 'noneSaved' : query ? 'noResults' : 'noService')}
-              </div>
-            )}
+            {!activeLines.length &&
+              !activeStops.length &&
+              !(tab === 'all' && results.buses.length) && (
+                <div
+                  role="status"
+                  className="grid justify-items-center gap-3 p-5 text-center text-muted-foreground"
+                >
+                  <Route />
+                  {t(tab === 'favorites' ? 'noneSaved' : query ? 'noResults' : 'noService')}
+                </div>
+              )}
           </>
         )}
         {!network.demo && <Feedback />}

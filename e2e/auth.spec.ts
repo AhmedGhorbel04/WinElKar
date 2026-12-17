@@ -3,7 +3,11 @@ import { randomUUID } from 'node:crypto'
 
 // Opt in only against the isolated local stack with Mailpit.
 test.skip(process.env.TEST_LOCAL_AUTH !== '1', 'Local Supabase required')
-async function emailLink(request: APIRequestContext, address: string, type: 'signup' | 'recovery') {
+async function emailLink(
+  request: APIRequestContext,
+  address: string,
+  type: 'magiclink' | 'recovery',
+) {
   let url = ''
   await expect
     .poll(
@@ -33,7 +37,7 @@ async function emailLink(request: APIRequestContext, address: string, type: 'sig
     .toBe(true)
   return url
 }
-test('email verification, profile, logout, password login and recovery', async ({
+test('instant passenger signup, staff verification, profile, logout, password login and recovery', async ({
   page,
   request,
 }) => {
@@ -48,11 +52,16 @@ test('email verification, profile, logout, password login and recovery', async (
   await page.locator('#email').fill(address)
   await page.locator('#password').fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.locator('form').getByRole('alert')).toContainText('Check your inbox')
-  await page.goto(await emailLink(request, address, 'signup'))
   await expect(page).toHaveURL(/\/map$/)
+  await page.goto('/driver')
+  await expect(page).toHaveURL(/\/account$/)
   await page.goto('/admin')
   await expect(page).toHaveURL(/\/account$/)
+  await expect(page.getByRole('button', { name: 'Apply to drive' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Verify staff email' }).click()
+  await expect(page.getByText(/Check your inbox/)).toBeVisible()
+  await page.goto(await emailLink(request, address, 'magiclink'))
+  await expect(page.getByRole('button', { name: 'Apply to drive' })).toBeVisible()
   await expect(page.locator('#name')).toHaveValue('Test Passenger')
   await page.locator('#name').fill('Test Updated')
   await page.getByRole('button', { name: 'Save' }).click()

@@ -50,7 +50,7 @@ export async function getNetwork(db: Client): Promise<Network> {
     previewEnabled() &&
     ['127.0.0.1', 'localhost'].includes(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname)
   const live = db.from('live_positions').select(columns).in('route_id', ids)
-  const [shapes, sequence, positions] = await Promise.all([
+  const [shapes, sequence, positions, directory] = await Promise.all([
     db.from('route_lines').select('*').in('route_id', ids),
     pages((a, b) =>
       db
@@ -62,10 +62,14 @@ export async function getNetwork(db: Client): Promise<Network> {
         .range(a, b),
     ),
     allowSimulation ? live : live.neq('source', 'simulator'),
+    db.rpc('bus_directory', { city: city.id }),
   ])
-  if (shapes.error || sequence.error || positions.error) throw new Error('routes')
+  if (directory.error || shapes.error || sequence.error || positions.error)
+    throw new Error('routes')
   return {
     demo: false,
+    city: city.id,
+    buses: directory.data ?? [],
     stops,
     lines: routes.data.map((l) => ({
       id: l.id,

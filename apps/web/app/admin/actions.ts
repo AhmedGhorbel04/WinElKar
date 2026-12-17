@@ -2,7 +2,17 @@
 import { requireAdmin, requireAccount } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { appOrigin } from '@/lib/settings'
 
+export async function verifyStaff() {
+  const { db, user } = await requireAccount(true)
+  if (!user.email) redirect('/account?notice=failed')
+  const { error } = await db.auth.signInWithOtp({
+    email: user.email,
+    options: { shouldCreateUser: false, emailRedirectTo: appOrigin() + '/auth/callback' },
+  })
+  redirect('/account?notice=' + (error ? 'failed' : 'sent'))
+}
 export async function applyDriver() {
   const { db, user, profile } = await requireAccount(true)
   if (profile.role !== 'PASSENGER') redirect('/account')

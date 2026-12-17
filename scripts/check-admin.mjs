@@ -39,7 +39,9 @@ function role(value) {
       '-v',
       'ON_ERROR_STOP=1',
     ],
-    { input: `update profiles set role='${value}' where id='${id}'` },
+    {
+      input: `insert into private.staff_mail(id,email) select id,email from auth.users where id='${id}' on conflict do nothing; update profiles set role='${value}' where id='${id}'`,
+    },
   )
 }
 function code(secret) {

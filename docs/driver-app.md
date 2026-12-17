@@ -4,11 +4,11 @@ The Expo SDK 55 app lives in `apps/driver`. It supports Arabic, French and Engli
 
 ## Configure a development build
 
-Use Node 22.16 and pnpm 10.34.10. Run `pnpm install --frozen-lockfile` in the repository root. Apply the migrations through `20261215200000_driver.sql` in an isolated Supabase test project. Use fictional routes and dedicated test accounts. Never transmit real driver locations without consent and operator authorization.
+Use Node 22.16 and pnpm 10.34.10. Run `pnpm install --frozen-lockfile` in the repository root. Apply the migrations through `20261216120000_bus_service.sql` in an isolated Supabase test project. Use fictional routes and dedicated test accounts. Never transmit real driver locations without consent and operator authorization.
 
 Create an ignored `apps/driver/.env.local` with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Use an HTTPS endpoint reachable from the test device and the matching publishable key. Public Expo variables are bundled into the app. Never include an admin key. The device's localhost addresses the device itself. Use a trusted HTTPS development endpoint for local testing.
 
-An owner must provision a confirmed account, set its profile role to DRIVER, approve its driver record and assign a vehicle and route from the same operator. Both must be active and the assignment must be current. Simulator pairs are excluded. Sign in with the account email and password.
+Register on the web, verify the staff email from the profile and apply to drive. An administrator must approve the application and assign a vehicle and route from the same operator. Approval sets the DRIVER role. Both must be active and the assignment must be current. Simulator pairs are excluded. Sign in with the account email and password.
 
 - Android requires Android Studio, a compatible JDK and Android SDK. Start an emulator or connect a development device, then run `pnpm --filter @winelkar/driver android`.
 - On macOS with Xcode, run `pnpm --filter @winelkar/driver ios --device` to select the iPhone. Configure Apple signing and trust the development profile. Distribution and some capabilities may require paid Apple membership. No purchase is needed for the JavaScript checks.
@@ -29,3 +29,9 @@ Tracking stops on the next check after permission loss, assignment expiry, serve
 2. Start a trip and verify the correct route, bus, trip ID, duration, last transmission and passenger marker. Simulate an Android GPS path in emulator Extended Controls. Check movement and stops. An emulator cannot reproduce power management or radio conditions.
 3. Disconnect for a minute. Verify the queue stays bounded, reconnect and check the latest fix. Repeat for more than two minutes and verify tracking stops. End offline and verify no queued location is sent after closure.
 4. Test lock screen, app switching, battery saver, permission revocation, logout and process termination on physical Android and iOS devices. Confirm the active marker clears on end. Verify no uploads before start or after end. Neither OS guarantees delivery after suspension or force quit. Record OS versions and observed gaps without logging credentials or coordinates.
+
+## Browser GPS
+
+An approved driver can also open `/driver`. Choose one assigned bus and allow precise location. The browser checks the signal before starting and requests fresh fixes about every ten seconds while the page stays open. It rejects positions collected before departure and accuracy estimates worse than 100 m. After reloading an open trip, press **Share location** to resume. End the trip explicitly while parked. Closing a tab stops browser updates but leaves the trip open. Use only one device for a trip.
+
+On Windows check Settings → Privacy & security → Location, desktop app permissions and the site permission beside the browser address bar. A laptop without GPS may return only coarse positions. A phone opening an ordinary HTTP LAN address cannot use browser location. Use trusted HTTPS with a reachable backend or test on the same PC at localhost. Never expose local Supabase Studio or the Docker daemon publicly.

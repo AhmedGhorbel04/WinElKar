@@ -69,3 +69,18 @@ test('plans a transfer and remembers demo favorites', async ({ page }) => {
   await page.getByRole('button', { name: 'Favorites', exact: true }).click()
   await expect(page.locator('.result-row').filter({ hasText: 'Coral line' })).toBeVisible()
 })
+test('planner retries location after permission denial and finds the nearest stop', async ({
+  page,
+  context,
+}) => {
+  await context.setGeolocation({ longitude: 10.7401, latitude: 34.7533, accuracy: 15 })
+  await context.clearPermissions()
+  await page.goto('/demo')
+  await page.getByRole('button', { name: 'English' }).click()
+  await page.getByRole('button', { name: 'Plan trip' }).click()
+  await page.getByLabel('Boarding stop').selectOption('near')
+  await expect(page.getByText(/Allow location for this site/)).toBeVisible()
+  await context.grantPermissions(['geolocation'])
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText(/Approximate walk.*Almond Garden/)).toBeVisible()
+})

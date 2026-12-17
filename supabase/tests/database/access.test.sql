@@ -1,9 +1,11 @@
 begin isolation level repeatable read;
-select plan(20);
+select plan(22);
 insert into auth.users(id,raw_user_meta_data) values
  ('10000000-0000-4000-8000-000000000001','{"role":"ADMIN","display_name":"Test"}'),
  ('10000000-0000-4000-8000-000000000002','{}'),
  ('10000000-0000-4000-8000-000000000003','{}');
+update auth.users set email='admin-rls@example.test' where id='10000000-0000-4000-8000-000000000002';
+insert into private.staff_mail(id,email) values ('10000000-0000-4000-8000-000000000002','admin-rls@example.test');
 update public.profiles set role='ADMIN' where id='10000000-0000-4000-8000-000000000002';
 update public.profiles set role='DRIVER' where id='10000000-0000-4000-8000-000000000003';
 insert into public.drivers(id,status) values ('10000000-0000-4000-8000-000000000003','approved');
@@ -23,6 +25,8 @@ select is((select private.has_profile()),true,'passenger can access transit');
 select throws_ok('select public.remove_my_account()','42501',null,'deletion requires recent sign-in');
 select is((select count(*) from public.drivers),0::bigint,'private driver data');
 select throws_ok($$update public.profiles set role='ADMIN'$$,'42501',null,'role immutable');
+select is(public.confirm_staff(),false,'passenger session cannot claim staff verification');
+select throws_ok($$insert into public.drivers(id) values(auth.uid())$$,'42501',null,'unverified passenger cannot apply');
 select throws_ok($$insert into public.drivers(id,status) values(auth.uid(),'approved')$$,'42501',null,'cannot self approve');
 select throws_ok('insert into public.live_positions default values','42501',null,'cannot inject locations');
 select throws_ok('insert into public.trips default values','42501',null,'cannot start trip directly');

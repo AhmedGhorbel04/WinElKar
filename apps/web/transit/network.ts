@@ -23,7 +23,16 @@ export type Fix = {
   simulated: boolean
   speed: number | null
 }
+export type BusInfo = {
+  id: string
+  name: string
+  route: string
+  returned: string | null
+  elapsed: number | null
+}
 export type Network = {
+  city?: string
+  buses?: BusInfo[]
   stops: Stop[]
   lines: Line[]
   fixes: Fix[]
@@ -50,14 +59,17 @@ function fold(query: string) {
 export function search(network: Network, query: string) {
   const token = fold(query)
   const matches = (...values: string[]) => values.some((label) => fold(label).includes(token))
+  const buses = token ? (network.buses ?? []).filter((b) => matches(b.name)) : []
+  const busRoutes = new Set(buses.map((b) => b.route))
   const stations = network.stops.filter((s) => matches(...Object.values(s.names)))
   const stopIds = new Set(stations.map((s) => s.id))
   const lines = network.lines.filter(
     (l) =>
+      busRoutes.has(l.id) ||
       matches(l.number, l.destination, ...Object.values(l.names)) ||
       l.stops.some((id) => stopIds.has(id)),
   )
-  return { stations, lines }
+  return { stations, lines, buses }
 }
 export function accuracyRing([lng, lat]: Point, meters: number): Point[] {
   return Array.from({ length: 65 }, (_, i) => {

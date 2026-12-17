@@ -5,8 +5,9 @@ export async function callback(request: Request, destination: '/map' | '/account
   const code = new URL(request.url).searchParams.get('code')
   const db = await database(true)
   const valid = code && !(await db.auth.exchangeCodeForSession(code)).error
+  const verified = valid && destination === '/map' && (await db.rpc('confirm_staff')).data
   const response = NextResponse.redirect(
-    new URL(valid ? destination : '/?notice=failed', appOrigin()),
+    new URL(verified ? '/account' : valid ? destination : '/?notice=failed', appOrigin()),
   )
   response.headers.set('Cache-Control', 'private, no-store')
   return response

@@ -62,6 +62,7 @@ export function Planner({
   }
   return (
     <div className="grid gap-3 py-3">
+      {!network.stops.length && <p role="status">{t('noStops')}</p>}
       {field(true)}
       {field(false)}
       {start === 'near' && nearest && (

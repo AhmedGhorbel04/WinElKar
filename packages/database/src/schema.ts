@@ -831,6 +831,9 @@ export type Database = {
     }
     Functions: {
       manage_transit: { Args: {kind:string; fields:Json}; Returns:string }
+      bus_directory: { Args: {city:string}; Returns: {id:string; name:string; route:string; returned:string|null; elapsed:number|null}[] }
+      staff_verified: {Args: Record<PropertyKey, never>; Returns:boolean}
+      confirm_staff: {Args: Record<PropertyKey, never>; Returns:boolean}
       driver_duties: { Args: Record<PropertyKey, never>; Returns: Json }
       start_trip: { Args: { assignment: string }; Returns: string | null }
       end_trip: { Args: { trip: string }; Returns: boolean }

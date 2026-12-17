@@ -17,6 +17,7 @@ import {
   duties,
   permissions,
   begin,
+  firstFix,
   end,
   read,
   running,
@@ -33,6 +34,7 @@ const copy = {
     logout: 'خروج',
     refresh: 'تحديث',
     empty: 'لا يوجد تكليف متاح',
+    pick: 'اختر حافلتك',
     start: 'ابدأ الرحلة',
     end: 'أنهِ الرحلة',
     resume: 'استأنف التتبع',
@@ -63,6 +65,7 @@ const copy = {
     logout: 'Déconnexion',
     refresh: 'Actualiser',
     empty: 'Aucune affectation disponible',
+    pick: 'Choisissez votre bus',
     start: 'Démarrer',
     end: 'Terminer',
     resume: 'Reprendre le suivi',
@@ -94,6 +97,7 @@ const copy = {
     logout: 'Sign out',
     refresh: 'Refresh',
     empty: 'No available assignment',
+    pick: 'Choose your bus',
     start: 'Start trip',
     end: 'End trip',
     resume: 'Resume tracking',
@@ -126,6 +130,7 @@ export default function App() {
     [password, setPassword] = useState('')
   const [owner, setOwner] = useState(''),
     [items, setItems] = useState<Duty[]>([])
+  const [choice, choose] = useState('')
   const [busy, setBusy] = useState(false),
     [issue, setIssue] = useState<'permission' | 'failure' | null>(null)
   const [state, setState] = useState<Awaited<ReturnType<typeof read>>>(null)
@@ -251,6 +256,8 @@ export default function App() {
       target = data
     }
     await begin(owner, target)
+    choose('')
+    void firstFix()
   }
   function row(label: string, value: string | number) {
     return (
@@ -349,6 +356,7 @@ export default function App() {
               {button(t.end, () => confirm(t.end, () => end(owner, id)), true)}
             </View>
           )}
+          {!id && items.length > 0 && <Text style={s.white}>{t.pick}</Text>}
           {!id && items.length === 0 && <Text style={s.white}>{t.empty}</Text>}
           {!id &&
             items.map((d) => (
@@ -357,7 +365,9 @@ export default function App() {
                   {t.bus} {d.code} · {d.line}
                 </Text>
                 <Text style={s.value}>{d.destination}</Text>
-                {button(t.start, () => confirm(t.start, () => start(d)))}
+                {choice === d.assignment
+                  ? button(t.start, () => confirm(t.start + ' · ' + d.code, () => start(d)))
+                  : button(t.pick + ' · ' + d.code, () => choose(d.assignment))}
               </View>
             ))}
           {button(t.refresh, () => void act(sync))}

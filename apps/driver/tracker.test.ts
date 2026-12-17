@@ -20,6 +20,7 @@ vi.mock('expo-secure-store', () => ({
   },
 }))
 vi.mock('expo-location', () => ({
+  getCurrentPositionAsync: async () => sample(),
   ActivityType: { AutomotiveNavigation: 1 },
   Accuracy: { High: 1 },
   startLocationUpdatesAsync: async () => {
@@ -143,4 +144,12 @@ it('ignores a stale response but stops when a newer duty list drops the trip', a
   await reconcile('owner', [], Date.now() + 1)
   expect(fake.on).toBe(false)
   expect(await read()).toBeNull()
+})
+it('sends the initial foreground position without waiting for movement', async () => {
+  const { begin, firstFix } = await import('./tracker')
+  await begin('owner', 'trip')
+  await firstFix()
+  expect(fake.submit).toHaveBeenCalledWith({
+    fix: expect.objectContaining({ source: 'driver_phone', vehicle_id: 'bus' }),
+  })
 })

@@ -1,6 +1,6 @@
 # Run the checks
 
-For integration tests, complete the [local database setup](database.md), enable email verification and leave Mailpit on port 54324. Use only the disposable local project. Set `TEST_LOCAL_AUTH=1` and run `pnpm check`. Playwright uses the production server on port 3100. It creates uniquely named synthetic accounts and checks email links, profile edits, role restrictions, logout and password recovery. The database policy tests run inside a rolled-back transaction.
+For integration tests, complete the [local database setup](database.md), use the checked-in passenger signup policy and leave Mailpit on port 54324. Use only the disposable local project. Set `TEST_LOCAL_AUTH=1` and run `pnpm check`. Playwright uses the production server on port 3100. It creates uniquely named synthetic accounts and checks immediate passenger access, staff email links, profile edits, role restrictions, logout and password recovery. The database policy tests run inside a rolled-back transaction.
 
 External Google consent and real authenticator devices need separate manual checks. Keep test traces and Mailpit private.
 

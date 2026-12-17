@@ -36,7 +36,7 @@ export const words = {
   origin: ['Origin', 'Départ', 'الانطلاق'],
   destination: ['Destination', 'Destination', 'الوجهة'],
   direction: ['Direction', 'Sens', 'الاتجاه'],
-  code: ['Code', 'Code', 'الرمز'],
+  code: ['Bus name / code', 'Nom ou code du bus', 'اسم الحافلة أو رمزها'],
   shape: [
     'GeoJSON LineString · optional',
     'LineString GeoJSON · facultatif',

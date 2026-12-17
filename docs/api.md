@@ -23,3 +23,11 @@ Use `supabase.rpc('ingest_position', { fix })` with an authenticated driver sess
 Use current UTC time. The database derives the driver from the session and the route from the active assignment. Approval, role, vehicle, operator and trip must match. Only a registered local demo pair can submit `simulator`. Never retry a rejected sample as a different source.
 
 The response is `accepted`, `forbidden`, `invalid`, `timestamp`, `replay`, `rate` or `movement`. Anonymous requests lack execute permission. Validate coordinates, speed from 0 to 150 km/h, heading from 0 up to but excluding 360°, and accuracy from 0 to 100 m. Reject fixes over 120 seconds old or over five seconds ahead. Recording times must increase. Accepted writes must be at least two seconds apart. Reject jumps faster than 150 km/h after allowing both accuracy radii. See [tracking](tracking.md) for simulator and retention settings.
+
+## Staff and vehicle selection
+
+The signed-in browser calls `staff_verified()` to check the current email. `confirm_staff()` accepts proof from the Supabase magic-link session after the PKCE callback. Neither endpoint accepts a user ID or email argument.
+
+`driver_duties()` returns available assignments and open trips for the signed-in driver. Use the selected assignment UUID for `start_trip` and the returned trip UUID for GPS and `end_trip`. A bus name is a display label and never grants permission to drive it.
+
+`bus_directory(city)` returns each active bus on its current or most recent line with its ID, public name, route ID, nullable last return timestamp and nullable elapsed seconds. It excludes simulator vehicles and private driver details.

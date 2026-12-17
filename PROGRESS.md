@@ -48,3 +48,9 @@ The final web checks passed lint, strict types, 52 unit tests, the production bu
 ## Admin authenticator setup
 
 Fixed the development QR image error and the Supabase name conflict after interrupted enrollment. Retrying replaces only unverified authenticator setups when there is no verified authenticator. The local development browser check decoded the first and replacement QR images, verified the second code, opened administration and confirmed that a verified account returns to the code field. The admin role and MFA requirements remain unchanged.
+
+## Driver selection, passenger search and staff verification
+
+Added the protected browser driver page and named assignment selection in Expo. The initial GPS request now runs while parked. Browser sharing requires a fresh fix after starting. The passenger planner distinguishes permission, availability and timeout failures and offers a retry. Bus search includes last observed returns and elapsed time, even after the trip ends. Passenger signup now opens the map immediately. Driver applications and new administrators require mailbox verification. Administrator MFA remains in force.
+
+Local tests used Supabase, Mailpit and controlled browser coordinates. Verified choosing the second bus, transmitting departure and return fixes, seeing the updated duration on the passenger map, ending the trip and finding the return again after reload. Verified admin MFA and operator creation, 24 database tests, GPS transaction checks, lint, type checks, 54 unit tests, 20 desktop and phone browser tests, production build and both Expo exports. Physical phone GPS and background behavior remain unverified. See the driver and passenger guides for field checks.

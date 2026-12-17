@@ -20,7 +20,7 @@ export async function authenticate(input: unknown) {
       redirect('/map')
     }
     case 'register': {
-      const { error } = await db.auth.signUp({
+      const { data: registration, error } = await db.auth.signUp({
         email: data.email,
         password: data.password,
         options: {
@@ -28,6 +28,7 @@ export async function authenticate(input: unknown) {
           emailRedirectTo: appOrigin() + '/auth/callback',
         },
       })
+      if (registration?.session && !error) redirect('/map')
       return error ? 'failed' : 'sent'
     }
     case 'forgot': {

@@ -107,6 +107,15 @@ export async function permissions() {
   if (!(await Location.requestForegroundPermissionsAsync()).granted) return false
   return (await Location.requestBackgroundPermissionsAsync()).granted
 }
+// Request a foreground fix immediately, even while the vehicle is parked.
+export async function firstFix() {
+  try {
+    const fix = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+    await sync([fix])
+  } catch {
+    // The background task remains active and will deliver the next available fix.
+  }
+}
 export function begin(owner: string, trip: string) {
   return serial(async () => {
     const duty = (await duties()).find((d) => d.trip === trip && d.eligible)

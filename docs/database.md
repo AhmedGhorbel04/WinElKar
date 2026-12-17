@@ -18,13 +18,15 @@ The first migration installs PostGIS in the extensions schema. The environment h
 
 ## First administrator
 
-Create and verify a passenger account. Confirm the owner’s identity before using their UUID from Auth. In the trusted SQL editor run the following transaction with that UUID. Check that exactly one row changes. Keep owner credentials outside the application.
+Create a passenger account and choose **Verify staff email** in the profile. Open the magic link in the same browser. Confirm the owner’s identity before using their UUID from Auth. In the trusted SQL editor run the following transaction with that UUID. Check that exactly one row changes. Keep owner credentials outside the application.
 
 ```sql
 begin;
 update public.profiles
 set role = 'ADMIN'
 where id = 'verified_user_uuid_here'::uuid and role = 'PASSENGER'
+and exists (select from private.staff_mail m join auth.users u on u.id=m.id
+            where m.id=profiles.id and m.email=u.email)
 returning id, role;
 commit;
 ```

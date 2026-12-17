@@ -163,7 +163,9 @@ export function Editor({
           {select(
             'vehicle_id',
             'vehicle',
-            rows.vehicle.filter((o) => o.active),
+            rows.vehicle.filter(
+              (o) => o.active && !rows.assign.some((a) => a.vehicle_id === o.id && !a.valid_until),
+            ),
           )}
           {select(
             'route_id',
