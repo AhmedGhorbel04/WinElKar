@@ -44,3 +44,7 @@ Local Supabase passed 22 database tests and the GPS transaction checks. Verified
 Next steps require Google provider configuration, Android and iOS hardware for driver background and installed web app checks, permission to publish and an authorized data source for real service. No public release or live operator trial has taken place.
 
 The final web checks passed lint, strict types, 52 unit tests, the production build and 18 desktop and phone browser cases with local authentication. Lighthouse measured 68 performance, 100 accessibility and 100 best practices. Main-thread blocking during map startup remains a performance concern.
+
+## Admin authenticator setup
+
+Fixed the development QR image error and the Supabase name conflict after interrupted enrollment. Retrying replaces only unverified authenticator setups when there is no verified authenticator. The local development browser check decoded the first and replacement QR images, verified the second code, opened administration and confirmed that a verified account returns to the code field. The admin role and MFA requirements remain unchanged.

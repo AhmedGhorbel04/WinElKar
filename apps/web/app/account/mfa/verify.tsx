@@ -12,6 +12,7 @@ export function Mfa({ factor }: { factor?: string }) {
   const router = useRouter()
   const [qr, setQr] = useState('')
   const [error, setError] = useState(false)
+  const [busy, setBusy] = useState(false)
   const t = useTranslations()
   if (!authConfig) return <p>{t('setup')}</p>
   const mfa = createBrowserClient(authConfig.url, authConfig.key).auth.mfa
@@ -19,11 +20,32 @@ export function Mfa({ factor }: { factor?: string }) {
     <div className="grid gap-4">
       {!id ? (
         <Button
+          disabled={busy}
           onClick={async () => {
-            const { data, error } = await mfa.enroll({ factorType: 'totp' })
-            if (error) return setError(true)
-            setId(data.id)
-            setQr(data.totp.qr_code)
+            setBusy(true)
+            setError(false)
+            try {
+              const factors = await mfa.listFactors()
+              if (factors.error) return setError(true)
+              const verified = factors.data.totp.find((f) => f.status === 'verified')
+              if (verified) return setId(verified.id)
+
+              // A reload loses the QR code but Supabase reserves the pending factor's name.
+              for (const f of factors.data.all) {
+                if (f.factor_type !== 'totp' || f.status !== 'unverified') continue
+                const removal = await mfa.unenroll({ factorId: f.id })
+                if (removal.error) return setError(true)
+              }
+              const { data, error } = await mfa.enroll({ factorType: 'totp' })
+              if (error) return setError(true)
+              setId(data.id)
+              // Supabase supplies raw SVG with trailing whitespace in a data URL.
+              const image = data.totp.qr_code
+              const svg = image.slice(image.indexOf(',') + 1)
+              setQr('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg))
+            } finally {
+              setBusy(false)
+            }
           }}
         >
           {t('enroll')}
@@ -41,7 +63,12 @@ export function Mfa({ factor }: { factor?: string }) {
             router.refresh()
           }}
         >
-          {qr && <Image unoptimized width={240} height={240} alt={t('scan')} src={qr} />}
+          {qr && (
+            <>
+              <p>{t('scan')}</p>
+              <Image unoptimized width={240} height={240} alt={t('scan')} src={qr} />
+            </>
+          )}
           <label>
             {t('code')}
             <Input
