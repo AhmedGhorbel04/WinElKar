@@ -1,0 +1,8 @@
+# Run from the workspace root so pnpm can resolve the shared packages.
+[build]
+  command = "pnpm --filter @winelkar/web build"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  DEMO_MODE = "false"

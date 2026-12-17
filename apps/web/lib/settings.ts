@@ -9,7 +9,9 @@ export const authConfig = z
     key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   }).data
 export function appOrigin() {
-  const origin = new URL(process.env.APP_URL || 'http://localhost:3000')
+  const origin = new URL(
+    process.env.WINELKAR_PUBLIC_ORIGIN || process.env.APP_URL || 'http://localhost:3000',
+  )
   if (origin.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(origin.hostname))
     throw new Error('HTTPS required')
   return origin.origin

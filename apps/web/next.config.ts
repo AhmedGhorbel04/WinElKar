@@ -1,5 +1,8 @@
 import createNextIntlPlugin from 'next-intl/plugin'
+import { hostingOrigin } from './lib/hosting'
+const origin = hostingOrigin(process.env)
 export default createNextIntlPlugin()({
+  ...(origin ? { env: { WINELKAR_PUBLIC_ORIGIN: origin } } : {}),
   poweredByHeader: false,
   transpilePackages: ['@winelkar/validation'],
   async headers() {

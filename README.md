@@ -4,6 +4,8 @@ WinElKar is a public transport tracker for Sfax, Tunisia. The goal is to help pa
 
 Read the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [database design](docs/database.md), [security model](docs/security.md), [data sources](docs/data-sources.md), [decisions](docs/decisions.md) and [progress](PROGRESS.md).
 
+For a public HTTPS installation, follow the [Windows hosting guide](docs/publish.md).
+
 ## Start the web app
 
 Install Node 22.16 and pnpm 10.34.10. On Windows you can use `npx pnpm@10.34.10` in place of `pnpm`.
